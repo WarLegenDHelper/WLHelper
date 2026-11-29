@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.223] — 2026-11-29
+
+### Corrigé / Fixed
+- **Les rapports automatiques ne s'affichent plus dans le chat.** Les parcours de donjon, les mesures de mémoire et les erreurs partent toujours en silence : plus de « Merci ! Ton rapport est parti... » à chaque sortie de donjon. Seuls les rapports que tu écris (bug, idée, erreur de quête) te remercient encore.
+  *Automatic reports (dungeon runs, memory, errors) no longer print a line in chat; only the reports you write still thank you.*
+
+### Amélioré / Improved
+- **Les parcours de donjon partiels sont marqués.** Le rapport d'un donjon dit combien de boss du guide sont tombés (« 2/14 ») et ajoute « PARTIAL » sous la moitié : une EMP run des Profondeurs de Rochenoire n'est jamais lue comme l'ordre du donjon.
+  *Dungeon run reports say how many of the guide's bosses died and mark partial runs (an Emperor run of Blackrock Depths).*
+
 ## [1.0.0-beta.222] — 2026-11-25
 
 ### Corrigé / Fixed

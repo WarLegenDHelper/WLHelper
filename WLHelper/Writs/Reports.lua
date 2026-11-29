@@ -350,6 +350,10 @@ end
 -- "/wlh bug <text>", "/wlh idee <text>", the form's Send. kind: "bug" | "idea" | "quest"; shot: the
 -- link of a screenshot the player put online (Discord, imgur...), or nil. -> the report, or nil
 local KINDS = { bug = true, idea = true, quest = true, error = true, mem = true, run = true, newid = true }
+-- the reports a player writes; the others (errors, dungeon runs, memory, renumbered quests) go out on
+-- their own and never print a line in anyone's chat (report: "ça spam les joueurs dans le chat")
+local WRITTEN = { bug = true, idea = true, quest = true }
+R.WRITTEN = WRITTEN
 local seq = 0
 function R.New(kind, text, shot, quiet, extra)
     text = Str(text and (text:gsub("^%s+", ""):gsub("%s+$", "")))
@@ -392,7 +396,7 @@ function R.OnMessage(msg, sender)
         local rec = id and d.out[id]
         if rec and not rec.delivered then
             rec.delivered = true
-            if rec.kind ~= "error" then WP.Print(L("Merci ! Ton rapport est parti à l'équipe WL Helper (par la guilde).")) end
+            if WRITTEN[rec.kind] then WP.Print(L("Merci ! Ton rapport est parti à l'équipe WL Helper (par la guilde).")) end
         end
         return
     end
@@ -413,7 +417,9 @@ function R.OnMessage(msg, sender)
     rec.via = Str(sender)
     d.inbox[id] = rec
     Queue("A|" .. id, "WHISPER", sender)
-    WP.Print(string.format(L("Rapport reçu de %s : %s"), tostring(rec.from or sender or "?"), tostring(rec.text or ""):sub(1, 80)))
+    if WRITTEN[rec.kind] then
+        WP.Print(string.format(L("Rapport reçu de %s : %s"), tostring(rec.from or sender or "?"), tostring(rec.text or ""):sub(1, 80)))
+    end
 end
 
 -- ---------------------------------------------------------------- WL Helper's Lua errors, by themselves
@@ -756,6 +762,10 @@ function R.TrailText(run)
     end
     if #bosses == 0 and #quests == 0 then return nil end
     local head = run and string.format("RUN %s %dm", run.name or "?", math.floor((run.secs or 0) / 60)) or "ROUTE"
+    -- the bosses killed against the guide's walk: "4/14 PARTIAL" when fewer than half died
+    if run and type(run.walk) == "number" and run.walk > 0 then
+        head = head .. string.format(" %d/%d", #bosses, run.walk) .. (#bosses * 2 < run.walk and " PARTIAL" or "")
+    end
     local text = head
     if #bosses > 0 then text = text .. " | bosses " .. table.concat(bosses, ", ") end
     if #quests > 0 then text = text .. " | q " .. table.concat(quests, " ") end
@@ -782,6 +792,22 @@ function R.SendTrail(run)
     if not text then return nil end
     return R.New("run", text, nil, true)
 end
+-- How many bosses the guide's walk has in the instance you stand in (its wings together: Dire Maul,
+-- Stratholme), or nil. A run that kills fewer than half of them is marked partial in its report: the
+-- Emperor runs of Blackrock Depths, a Golem Lord or a Baron farm (report: "on fait comment pour les
+-- run de donjon partiels genre emp run de BRD ?") are never read as the dungeon's walking order.
+function R.WalkSize()
+    if not (root.InstanceKeys and root.WALK) then return nil end
+    local ok, keys = pcall(root.InstanceKeys)
+    if not ok or type(keys) ~= "table" then return nil end
+    local seen, n = {}, 0
+    for _, k in ipairs(keys) do
+        for _, name in ipairs(root.WALK[k] or {}) do
+            if not seen[name] then seen[name] = true; n = n + 1 end
+        end
+    end
+    return n > 0 and n or nil
+end
 -- in and out of instances: the entry starts a run, the way out sends it
 function R.TrailZone()
     local tr = TrailDB()
@@ -791,10 +817,10 @@ function R.TrailZone()
     if inside and (kind == "party" or kind == "raid") then
         if not tr.inst then
             local okN, name = pcall(GetInstanceInfo)
-            tr.inst = { at = (time and time()) or 0, name = okN and Str(name) or "?" }
+            tr.inst = { at = (time and time()) or 0, name = okN and Str(name) or "?", walk = R.WalkSize() }
         end
     elseif tr.inst then
-        local run = { name = tr.inst.name, secs = ((time and time()) or 0) - (tr.inst.at or 0) }
+        local run = { name = tr.inst.name, secs = ((time and time()) or 0) - (tr.inst.at or 0), walk = tr.inst.walk }
         tr.inst = nil
         -- a short visit (a wrong portal, a summon): no report, its events wait for the next one
         if run.secs >= 300 then R.SendTrail(run) end

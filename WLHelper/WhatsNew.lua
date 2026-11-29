@@ -2,6 +2,10 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.223", date = "2026-11-29", items = {
+    { s = "fix", fr = { "Les rapports automatiques ne s'affichent plus dans le chat.", "Les parcours de donjon, les mesures de mémoire et les erreurs partent toujours en silence : plus de « Merci ! Ton rapport est parti... » à chaque sortie de donjon. Seuls les rapports que tu écris (bug, idée, erreur de quête) te remercient encore." }, en = { "Automatic reports (dungeon runs, memory, errors) no longer print a line in chat; only the reports you write still thank you.", "" } },
+    { s = "chg", fr = { "Les parcours de donjon partiels sont marqués.", "Le rapport d'un donjon dit combien de boss du guide sont tombés (« 2/14 ») et ajoute « PARTIAL » sous la moitié : une EMP run des Profondeurs de Rochenoire n'est jamais lue comme l'ordre du donjon." }, en = { "Dungeon run reports say how many of the guide's bosses died and mark partial runs (an Emperor run of Blackrock Depths).", "" } },
+  } },
   { v = "1.0.0-beta.222", date = "2026-11-25", items = {
     { s = "fix", fr = { "An Earnest Proposition sous son numéro Forever 84160.", "Forever lui donne un autre numéro pour certaines classes : il est maintenant connu d'avance, et la quête compte aussi une fois rendue (rapport envoyé depuis le jeu)." }, en = { "An Earnest Proposition under Forever's number 84160 is known in advance, and counts once turned in.", "" } },
   } },
@@ -45,8 +49,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.209", date = "2026-11-23", items = {
     { s = "fix", fr = { "Flèche du guide coupée : plus de flèche « Repère sur la carte » qui revient quand même.", "Quand tu coupes la flèche du guide, il pose à la place le repère de carte du jeu. WL Helper le prenait pour un repère posé par toi et relançait une flèche dessus. Le guide ne fait donc plus réapparaître de flèche une fois que tu l'as coupée." }, en = { "Guide arrow switched off", "The guide's own map pin no longer starts a \"Map pin\" arrow." } },
-  } },
-  { v = "1.0.0-beta.208", date = "2026-11-23", items = {
-    { s = "fix", fr = { "T0.5 du mage : la ceinture et les gants s'achètent aussi.", "Just Compensation demande les Magister's Belt et Magister's Gloves. Comme les Bindings, ils sont liés quand équipés (vérifié sur Wowhead WoW Forever) : le guide te dit de les acheter à l'hôtel des ventes, ou de garder ceux d'un passage au pic Rochenoire ou à Scholomance, au lieu de t'envoyer dans un donjon pour eux." }, en = { "Mage Dungeon Set 2", "Just Compensation's Magister's Belt and Gloves are bind-on-equip (checked on Wowhead WoW Forever): buy them or keep them from a run, no dungeon run for them." } },
   } },
 }
