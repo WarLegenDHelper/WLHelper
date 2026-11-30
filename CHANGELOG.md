@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.224] — 2026-11-30
+
+### Ajouté / Added
+- **Les données de quêtes sont livrées avec WL Helper.** LibForeverData (la base de quêtes de Polestar, dont la fenêtre Sacs a besoin) arrive maintenant avec WL Helper, sous le nom « WL Helper - Forever data » : plus besoin de la chercher ni de l'installer à part. Elle est mise à jour à chaque version de WL Helper (ici 2026.11.2). Si tu as déjà LibForeverData ou Polestar, la copie la plus récente est utilisée.
+  *LibForeverData now ships with WL Helper as "WL Helper - Forever data", refreshed at each release (2026.11.2 here); with Polestar or LibForeverData installed too, the newest copy is used.*
+
 ## [1.0.0-beta.223] — 2026-11-29
 
 ### Corrigé / Fixed

@@ -1,5 +1,5 @@
 # Builds the release zip for WowUp / manual installs: dist\WLHelper-<version>.zip with the
-# WLHelper, WLHelper_Gear, WLHelper_Nav, WLHelper_Nav_EK and WLHelper_Nav_Kalimdor folders at its
+# WLHelper, WLHelper_Gear, WLHelper_Nav, WLHelper_Nav_EK, WLHelper_Nav_Kalimdor and WLHelper_ForeverData folders at its
 # root (WLHelper_Gear and the WLHelper_Nav* folders are separate GPLv3 addons, shipped alongside
 # with their licence and notice files, which are checked below). With -Sync, first copies the addon from the game's AddOns folder.
 param(
@@ -16,6 +16,9 @@ $gpl = [ordered]@{
     "WLHelper_Nav"          = @("WLHelper_Nav.toc", "LICENSE", "NOTICE.md", "CREDITS.md", "PACK.json")
     "WLHelper_Nav_EK"       = @("WLHelper_Nav_EK.toc", "LICENSE", "NOTICE.md")
     "WLHelper_Nav_Kalimdor" = @("WLHelper_Nav_Kalimdor.toc", "LICENSE", "NOTICE.md")
+    # LibForeverData (Polestar's quest database, GPL-3.0 / CC BY 4.0) under WL Helper's own folder name:
+    # WowUp installs it with WL Helper (it cannot fetch dependencies of a GitHub addon)
+    "WLHelper_ForeverData"  = @("WLHelper_ForeverData.toc", "LICENSE.txt", "LICENSE-CC-BY-4.0.txt", "NOTICE.md")
 }
 
 if ($Sync) {

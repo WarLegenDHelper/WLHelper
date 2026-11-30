@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.224", date = "2026-11-30", items = {
+    { s = "add", fr = { "Les données de quêtes sont livrées avec WL Helper.", "LibForeverData (la base de quêtes de Polestar, dont la fenêtre Sacs a besoin) arrive maintenant avec WL Helper, sous le nom « WL Helper - Forever data » : plus besoin de la chercher ni de l'installer à part. Elle est mise à jour à chaque version de WL Helper (ici 2026.11.2). Si tu as déjà LibForeverData ou Polestar, la copie la plus récente est utilisée." }, en = { "LibForeverData now ships with WL Helper as \"WL Helper - Forever data\", refreshed at each release (2026.11.2 here); with Polestar or LibForeverData installed too, the newest copy is used.", "" } },
+  } },
   { v = "1.0.0-beta.223", date = "2026-11-29", items = {
     { s = "fix", fr = { "Les rapports automatiques ne s'affichent plus dans le chat.", "Les parcours de donjon, les mesures de mémoire et les erreurs partent toujours en silence : plus de « Merci ! Ton rapport est parti... » à chaque sortie de donjon. Seuls les rapports que tu écris (bug, idée, erreur de quête) te remercient encore." }, en = { "Automatic reports (dungeon runs, memory, errors) no longer print a line in chat; only the reports you write still thank you.", "" } },
     { s = "chg", fr = { "Les parcours de donjon partiels sont marqués.", "Le rapport d'un donjon dit combien de boss du guide sont tombés (« 2/14 ») et ajoute « PARTIAL » sous la moitié : une EMP run des Profondeurs de Rochenoire n'est jamais lue comme l'ordre du donjon." }, en = { "Dungeon run reports say how many of the guide's bosses died and mark partial runs (an Emperor run of Blackrock Depths).", "" } },
@@ -46,8 +49,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.210", date = "2026-11-23", items = {
     { s = "fix", fr = { "La flèche ne vise plus un point quand tu es déjà au milieu des monstres.", "Les échantillons de venin de Silithus (T0.5, An Earnest Proposition) se farment maintenant sur une zone de six camps de scorpides, et non plus sur un seul point. Dans un camp, la flèche te dit « Dans la zone » ; ailleurs, elle t'envoie au camp le plus proche. Même chose pour quelques autres quêtes de farm : les chauves-souris et les chiens de la peste des Maleterres de l'Est, les Swamp Talkers du marais des Chagrins, les Azsharite Formations d'Azshara et les yétis d'Hivernale." }, en = { "Farming objectives", "Silithus Venom Samples and a few other kill or loot quests now use a zone of camps; in a camp the arrow says \"In the area\" instead of pointing at one spot." } },
-  } },
-  { v = "1.0.0-beta.209", date = "2026-11-23", items = {
-    { s = "fix", fr = { "Flèche du guide coupée : plus de flèche « Repère sur la carte » qui revient quand même.", "Quand tu coupes la flèche du guide, il pose à la place le repère de carte du jeu. WL Helper le prenait pour un repère posé par toi et relançait une flèche dessus. Le guide ne fait donc plus réapparaître de flèche une fois que tu l'as coupée." }, en = { "Guide arrow switched off", "The guide's own map pin no longer starts a \"Map pin\" arrow." } },
   } },
 }

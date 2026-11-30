@@ -8,7 +8,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
-foreach ($name in @("WLHelper", "WLHelper_Gear", "WLHelper_Nav", "WLHelper_Nav_EK", "WLHelper_Nav_Kalimdor")) {
+foreach ($name in @("WLHelper", "WLHelper_Gear", "WLHelper_Nav", "WLHelper_Nav_EK", "WLHelper_Nav_Kalimdor", "WLHelper_ForeverData")) {
     $src = Join-Path $repo $name
     $dst = Join-Path $AddOns $name
     if (-not (Test-Path (Join-Path $src "$name.toc"))) { throw "Not found: $src" }

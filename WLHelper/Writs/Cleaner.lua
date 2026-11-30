@@ -18,9 +18,9 @@ ns.AddEnglish({
     ["Objet rare : le jeu demande une confirmation écrite"] = "Rare item: the game asks for a typed confirmation",
     ["Une quête de ton journal est inconnue : elle en a peut-être besoin"] = "A quest in your log is unknown: it may still need it",
     ["Seulement pour une quête d'une autre faction ou classe"] = "Only for a quest of another faction or class",
-    ["LibForeverData est désactivé"] = "LibForeverData is turned off",
-    ["Active LibForeverData dans la liste des addons (bouton AddOns de l'écran des personnages), puis recharge : sans ses données, Sacs ne sait pas quels objets ne servent plus."] =
-        "Turn LibForeverData on in the addon list (AddOns button on the character screen), then reload: without its data, Bags cannot tell which items are no longer needed.",
+    ["Les données de quêtes sont désactivées"] = "The quest data is turned off",
+    ["Active « WL Helper - Forever data » dans la liste des addons (bouton AddOns de l'écran des personnages), puis recharge. Il est livré avec WL Helper : mets WL Helper à jour s'il n'y est pas. Sans ces données, Sacs ne sait pas quels objets ne servent plus."] =
+        "Turn \"WL Helper - Forever data\" on in the addon list (AddOns button on the character screen), then reload. It comes with WL Helper: update WL Helper if it is not there. Without this data, Bags cannot tell which items are no longer needed.",
     ["Ces objets ne servent plus, mais le jeu les fait détruire à la main, depuis tes sacs."] =
         "These items are no longer needed, but the game has you destroy them by hand, from your bags.",
     ["Sacs"] = "Bags",
@@ -668,8 +668,8 @@ Refresh = function(rescan)
     win.list:SetShown(#entries > 0)
     if #entries == 0 then
         if noData then
-            win.empty:Set("bag", L("LibForeverData est désactivé"),
-                L("Active LibForeverData dans la liste des addons (bouton AddOns de l'écran des personnages), puis recharge : sans ses données, Sacs ne sait pas quels objets ne servent plus."))
+            win.empty:Set("bag", L("Les données de quêtes sont désactivées"),
+                L("Active « WL Helper - Forever data » dans la liste des addons (bouton AddOns de l'écran des personnages), puis recharge. Il est livré avec WL Helper : mets WL Helper à jour s'il n'y est pas. Sans ces données, Sacs ne sait pas quels objets ne servent plus."))
         else
             win.empty:Set("bag", L("Tes sacs sont propres"), L("Les objets de quête qui ne servent plus apparaîtront ici."))
         end
