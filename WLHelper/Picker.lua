@@ -307,7 +307,9 @@ function ns.EnsureClassCards()
   ns._cq = true
   local ids = {}
   for qid, q in pairs(ns.Q) do
-    if q.c and q.role == "main" and q.fa ~= "Alliance" and not q.unk and qid > 0 then table.insert(ids, qid) end
+    -- a quest open to several classes (Bodley's amulet pieces, "WARRIOR,MAGE,DRUID") is a dungeon
+    -- quest with a class choice, not a class quest card
+    if q.c and not q.c:find(",", 1, true) and q.role == "main" and q.fa ~= "Alliance" and not q.unk and qid > 0 then table.insert(ids, qid) end
   end
   table.sort(ids)
   for _, qid in ipairs(ids) do

@@ -6,6 +6,17 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.227] — 2026-12-09
+
+### Corrigé / Fixed
+- **Set de donjon 2 (T0.5) : la chaîne vérifiée quête par quête sur Wowhead Forever.**
+  - **L'amulette de Valthalak dépend de ta classe.** Bodley donne une version différente selon la classe, et le guide montrait toujours Mor Grayhoof. Un mage invoque Mor Grayhoof (Pic Rochenoire inférieur) pour le morceau gauche, puis Jarien et Sothos (Stratholme) pour le morceau droit. Un voleur : Jarien et Sothos, puis Isalien. Un guerrier : Mor Grayhoof, puis Isalien. Un prêtre : Kormok, puis Jarien et Sothos. Wowhead ne donne pas encore la version du morceau droit pour paladin, chasseur, chaman, démoniste et druide : le guide montre alors les deux possibles.
+  - **Trois rois de la flamme : sur Forever, c'est Executor Asharell.** La troisième pièce est la Cendre d'Asharell, plus la Braise du duc des Cendres en Silithus. Executor Asharell est un élite de niveau 62 à invoquer dans une grotte au sud des Steppes ardentes (74, 66) : il faut un groupe de cinq.
+  - **L'or demandé est indiqué** : 20 po pour la Proposition sérieuse, 40 po pour le Distillateur ectoplasmique.
+  - **L'XP de plusieurs quêtes était divisée par deux** (Proposition sérieuse, Juste compensation, Les derniers mots d'Anthion, les morceaux de l'amulette).
+  - **L'ordre des étapes de Bodley** suit maintenant le jeu : composants, morceau gauche, île d'Alcaz, autres composants, morceau droit, préparatifs finaux.
+  *Dungeon Set 2, checked quest by quest on Wowhead Forever: Bodley's amulet quests depend on your class (a mage: Mor Grayhoof, then Jarien and Sothos); the third king of flame is Executor Asharell (Burning Steppes, group of five); the gold the quests take is noted; XP fixed; Bodley's steps in the game's order.*
+
 ## [1.0.0-beta.226] — 2026-12-09
 
 ### Corrigé / Fixed

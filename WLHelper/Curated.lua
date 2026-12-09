@@ -1369,3 +1369,23 @@ ns.TR["Gordok ogres, Dire Maul North (every ogre in the wing, not only the bosse
 ns.TR["Ogres of Lower Blackrock Spire"] = "Ogres du Pic Rochenoire inférieur"
 ns.TR["Every Gordok ogre in Dire Maul North can drop them: clear the wing instead of a tribute run (players report 13 to 17 beads in one full run). Lower Blackrock Spire ogres drop them too but there are far fewer; the ogres outside, in the Dire Maul courtyard, very rarely."] = "Tous les ogres Gordok de Hache-tripes Nord peuvent les lâcher : nettoie toute l'aile au lieu d'un tribute run (des joueurs en rapportent 13 à 17 en un passage complet). Les ogres du Pic Rochenoire inférieur en lâchent aussi, mais ils sont bien moins nombreux ; ceux de dehors, dans la cour de Hache-tripes, très rarement."
 ns.TR["Collect 25 Ogre Warbeads from the ogres of Dire Maul North (clear the whole wing) or Lower Blackrock Spire."] = "Récupère 25 Perles de guerre ogres sur les ogres de Hache-tripes Nord (nettoie toute l'aile) ou du Pic Rochenoire inférieur."
+
+-- Dungeon Set 2, checked page by page on Wowhead Forever (2026-12-09): the gold the quest takes
+-- (An Earnest Proposition 20 gold, The Ectoplasmic Distiller 40 gold), said first on the card
+do
+  local GOLD = {
+    ["An Earnest Proposition"] = { "This quest also takes 20 gold.", "Cette quête prend aussi 20 po." },
+    ["The Ectoplasmic Distiller"] = { "This quest also takes 40 gold.", "Cette quête prend aussi 40 po." },
+  }
+  for _, q in pairs(ns.Q) do
+    local g = GOLD[q.n]
+    if g then
+      q.ne = q.ne and (g[1] .. " " .. q.ne) or g[1]
+      ns.TR[q.ne] = (q.ne == g[1]) and g[2] or (g[2] .. " " .. (ns.TR[q.ne:sub(#g[1] + 2)] or q.ne:sub(#g[1] + 2)))
+    end
+  end
+end
+ns.TR["Executor Asharell (level 62 elite, 92,000 health) is summoned with the Forgotten Brazier in a cave of southern Burning Steppes (74, 66), up the path of the black dragonkin: bring a group of five. He resets if pulled out of the cave."] = "Executor Asharell (élite niveau 62, 92 000 points de vie) s'invoque avec le Forgotten Brazier dans une grotte au sud des Steppes ardentes (74, 66), en montant le chemin des draconiens noirs : viens à cinq. Il se réinitialise si on le tire hors de la grotte."
+ns.TR["The Ember of Emberseer drops from Pyroguard Emberseer in Upper Blackrock Spire, the Incendicite from Lord Incendius in Blackrock Depths, the Ash of Asharell from Executor Asharell, summoned in a cave of the Burning Steppes (group of five)."] = "La Braise d'Emberseer tombe sur Pyroguard Emberseer au pic Rochenoire supérieur, l'Incendicite sur Lord Incendius aux Profondeurs de Rochenoire, la Cendre d'Asharell sur Executor Asharell, à invoquer dans une grotte des Steppes ardentes (groupe de cinq)."
+ns.TR["Theldren's Team Defeated"] = "Équipe de Theldren vaincue"
+if ns.NPC_ELITE then ns.NPC_ELITE["Executor Asharell"] = 1 end

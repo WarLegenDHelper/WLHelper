@@ -2,6 +2,14 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.227", date = "2026-12-09", items = {
+    { s = "fix", fr = { "Set de donjon 2 (T0.5) : la chaîne vérifiée quête par quête sur Wowhead Forever.", "" }, en = { "", "" } },
+    { s = "fix", fr = { "L'amulette de Valthalak dépend de ta classe.", "Bodley donne une version différente selon la classe, et le guide montrait toujours Mor Grayhoof. Un mage invoque Mor Grayhoof (Pic Rochenoire inférieur) pour le morceau gauche, puis Jarien et Sothos (Stratholme) pour le morceau droit. Un voleur : Jarien et Sothos, puis Isalien. Un guerrier : Mor Grayhoof, puis Isalien. Un prêtre : Kormok, puis Jarien et Sothos. Wowhead ne donne pas encore la version du morceau droit pour paladin, chasseur, chaman, démoniste et druide : le guide montre alors les deux possibles." }, en = { "", "" } },
+    { s = "fix", fr = { "Trois rois de la flamme : sur Forever, c'est Executor Asharell.", "La troisième pièce est la Cendre d'Asharell, plus la Braise du duc des Cendres en Silithus. Executor Asharell est un élite de niveau 62 à invoquer dans une grotte au sud des Steppes ardentes (74, 66) : il faut un groupe de cinq." }, en = { "", "" } },
+    { s = "fix", fr = { "L'or demandé est indiqué", "20 po pour la Proposition sérieuse, 40 po pour le Distillateur ectoplasmique." }, en = { "", "" } },
+    { s = "fix", fr = { "L'XP de plusieurs quêtes était divisée par deux", "." }, en = { "", "" } },
+    { s = "fix", fr = { "L'ordre des étapes de Bodley", "Suit maintenant le jeu : composants, morceau gauche, île d'Alcaz, autres composants, morceau droit, préparatifs finaux." }, en = { "Dungeon Set 2, checked quest by quest on Wowhead Forever", "Bodley's amulet quests depend on your class (a mage: Mor Grayhoof, then Jarien and Sothos); the third king of flame is Executor Asharell (Burning Steppes, group of five); the gold the quests take is noted; XP fixed; Bodley's steps in the game's order." } },
+  } },
   { v = "1.0.0-beta.226", date = "2026-12-09", items = {
     { s = "fix", fr = { "Un PNJ dans un donjon n'est plus pris pour un objet.", "Le guide affichait « Accepter La vendetta de Falrin · objet Falrin Treeshaper dans tes sacs » : un PNJ qui donne une quête à l'intérieur d'un donjon passait pour un objet à utiliser. Ça touchait d'autres quêtes de donjon (Lorekeeper Lydros, Knot Thimblejack, Commander Gor'shak...). Seules les quêtes qui commencent vraiment par un objet le disent maintenant." }, en = { "An NPC who gives a quest inside a dungeon (Falrin Treeshaper, Lorekeeper Lydros, Knot Thimblejack...) is no longer shown as an item to use from the bags.", "" } },
     { s = "fix", fr = { "Perles de guerre ogres : tous les ogres de Hache-tripes Nord.", "La vendetta de Falrin les liait à trois ogres nommés seulement. Tous les ogres Gordok de Hache-tripes Nord en lâchent : le guide dit maintenant de nettoyer toute l'aile plutôt que de faire un tribute run, et cite aussi le Pic Rochenoire inférieur." }, en = { "Ogre Warbeads", "Every Gordok ogre in Dire Maul North drops them (clear the wing rather than a tribute run); Lower Blackrock Spire too." } },
@@ -47,8 +55,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.213", date = "2026-11-23", items = {
     { s = "fix", fr = { "Plus de repère toutes les secondes dans une zone de farm.", "Dans la zone, le point du guide suit tes pas : WL Helper redemandait un repère à Naowh Forever à chaque mouvement (« Waypoint for Unseen Servant » en boucle dans le chat) et le GPS le suivait comme un repère posé par toi. Le repère reste maintenant en place tant que tu restes à moins de 60 m, et le GPS ne le prend plus pour le tien." }, en = { "No more waypoint every second in a farm area", "The guide's map pin stays put while its spot moves less than 60 yards, and a pin placed through Naowh Forever is no longer followed as a \"Map pin\"." } },
-  } },
-  { v = "1.0.0-beta.212", date = "2026-11-23", items = {
-    { s = "chg", fr = { "Unstable Magic se prend et se rend toute seule.", "La quête répétable des Mote of Unstable Magic (Nuara Tremorhoof pour la Horde, Archmage Celindra pour l'Alliance) est prise, rendue et reprise sans un clic, même si son guide n'est pas coché. Parle au PNJ avec tes Motes dans les sacs : ça tourne tant que tu en as assez. Ce sont les mêmes réglages que les quêtes du guide (Réglages > Quêtes et donjons > Quêtes du guide) ; garde Maj enfoncée pour le faire à la main." }, en = { "Unstable Magic (Mote of Unstable Magic) is taken and handed in by itself, again and again while you have the motes, with the guide quests' switches; hold Shift to do it by hand.", "" } },
   } },
 }
