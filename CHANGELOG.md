@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.232] — 2026-12-09
+
+### Corrigé / Fixed
+- **Prépa raid, vérification complète de la liste du mage givre** contre les fiches Wowhead de chaque objet :
+  - **Élixir de puissance du Givre : +15** dégâts de Givre (c'est ce que dit l'objet ; le guide disait +10). Il dure 30 min.
+  - Les parchemins **Imbue Precision** et **Cat Familiar** durent 1 h, et le saumon cuit 15 min, comme le ragoût de homard. Les quantités en tiennent compte.
+  - **Arme** : seuls les enchantements qui vont sur le type d'arme que tu portes sont proposés.
+  - **Mages, bâton : deux choix hors guide** : Intelligence inférieure 2M (+5 Int, quelques pièces d'argent, formule chez un marchand) et Puissance des sorts (+30, formule trouvée en jeu).
+  *Raid prep: the frost mage list checked against each item's Wowhead page: Elixir of Frost Power gives +15 Frost (the guide said +10) for 30 min; the Imbue Precision and Cat Familiar scrolls last 1 h and Baked Salmon 15 min, and amounts follow; only enchants that fit the weapon you wear are offered; mages get two staff choices outside the guide (+5 Intellect, +30 Spell Power).*
+
 ## [1.0.0-beta.231] — 2026-12-09
 
 ### Corrigé / Fixed

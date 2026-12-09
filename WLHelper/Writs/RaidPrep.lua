@@ -113,7 +113,7 @@ end
 -- English effect text (Wowhead's) said in French: the words that come back in the guides
 local FX_FR = {
     { "Cheaper choice, not in the guide", "moins cher, hors guide" }, { "%(found recipe%)", "(formule trouvée en jeu)" },
-    { "%(trainer%)", "(maître)" }, { "casting speed", "vitesse d'incantation" }, { "Enchanting", "Enchantement" },
+    { "%(trainer%)", "(maître)" }, { "%(vendor%)", "(formule chez un marchand)" }, { "Not in the guide", "hors guide" }, { "casting speed", "vitesse d'incantation" }, { "Enchanting", "Enchantement" },
     { "Absorbs fire damage", "absorbe les dégâts de Feu" }, { "Deep Breath", "Souffle profond" },
     { "%+2%% hit, crit, haste or less dodge/parry there", "+2 %% toucher, critique, hâte ou moins d'esquive/parade là-bas" },
     { "Engineering", "Ingénierie" }, { "Undead", "Morts-vivants" }, { "Elementals", "Élémentaires" },
@@ -176,10 +176,12 @@ RP.RAIDS = {
 }
 -- how long a buff lasts, in minutes, read on each item's Wowhead WoW Forever page (2026-12-09):
 -- Forever's new elixirs and Mongoose last 30 min, Greater Arcane 1 h, Well Fed food 15 min, the flask
--- 2 h; Wizard Oil lasts 30 min but one bottle holds 5 charges
+-- 2 h, Elixir of Frost Power 30 min, the Imbue Precision and Cat Familiar scrolls 1 h; Wizard Oil
+-- lasts 30 min but one bottle holds 5 charges
 RP.DUR = {
     [13512] = 120, [13454] = 60, [13452] = 30, [250337] = 30, [250338] = 30, [250348] = 30, [250351] = 30,
-    [250341] = 30, [250335] = 30, [13933] = 15, [20750] = 150,
+    [250341] = 30, [250335] = 30, [13933] = 15, [13935] = 15, [20750] = 150, [17708] = 30,
+    [277502] = 60, [277493] = 60,
 }
 -- minutes of buff one raid needs (the raid's length: Onyxia ~30 min, a full raid ~2 h)
 function RP.RaidMinutes() return RP.Raid()[4] or 120 end
@@ -224,7 +226,7 @@ function RP.SetSpec(key) CharDB().spec = key end
 
 -- ---------------------------------------------------------------- consumables
 local function GroupKey(spec, g, i) return spec .. "#" .. (g.k or "other") .. "#" .. i end
-local TIMED = { flask = true, elixir = true, food = true, weapon = true }
+local TIMED = { flask = true, elixir = true, food = true, weapon = true, scroll = true }
 function RP.Qty(gkey, g, pick)
     local q = CharDB().qty[gkey]
     if q then return q end
@@ -322,6 +324,17 @@ local function IsTwoHand(itemID)
     local _, _, _, loc = safe(GetInfo, itemID)
     return loc == "INVTYPE_2HWEAPON"
 end
+local function WeaponSubclass(itemID)
+    local GetInfo = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local _, _, _, _, _, classID, subID = safe(GetInfo, itemID)
+    if classID == 2 and type(subID) == "number" then return subID end
+end
+-- does the enchant go on this kind of weapon? (sub: the weapon subclasses it takes, as a bit mask;
+-- 2H enchants already skip one-handers; this drops e.g. a spear-only or sword-only enchant)
+function RP.FitsWeapon(e, subID)
+    if not (e.sub and subID) then return true end
+    return math.floor(e.sub / 2 ^ subID) % 2 == 1
+end
 local function IsShield(itemID)
     local GetInfo = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
     local _, _, _, loc = safe(GetInfo, itemID)
@@ -347,6 +360,16 @@ function RP.Enchants(spec)
         for _, e in ipairs(bySlot["2h"] or {}) do both[#both + 1] = e end
         for _, e in ipairs(bySlot.mh) do both[#both + 1] = e end
         bySlot["2h"], bySlot.mh = both, nil
+    end
+    -- keep only the enchants the worn weapon takes (its subclass in the enchant's weapon mask)
+    local wsub = mh and WeaponSubclass(mh)
+    for _, slot in ipairs({ "2h", "mh" }) do
+        local list = bySlot[slot]
+        if list and wsub then
+            local fit = {}
+            for _, e in ipairs(list) do if RP.FitsWeapon(e, wsub) then fit[#fit + 1] = e end end
+            if #fit > 0 then bySlot[slot] = fit end
+        end
     end
     for _, slot in ipairs(SLOT_ORDER) do
         local list = bySlot[slot]

@@ -2,6 +2,13 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.232", date = "2026-12-09", items = {
+    { s = "fix", fr = { "Prépa raid, vérification complète de la liste du mage givre", "Contre les fiches Wowhead de chaque objet :" }, en = { "", "" } },
+    { s = "fix", fr = { "Élixir de puissance du Givre : +15", "Dégâts de Givre (c'est ce que dit l'objet ; le guide disait +10). Il dure 30 min." }, en = { "", "" } },
+    { s = "fix", fr = { "", "Les parchemins Imbue Precision et Cat Familiar durent 1 h, et le saumon cuit 15 min, comme le ragoût de homard. Les quantités en tiennent compte." }, en = { "", "" } },
+    { s = "fix", fr = { "Arme", "Seuls les enchantements qui vont sur le type d'arme que tu portes sont proposés." }, en = { "", "" } },
+    { s = "fix", fr = { "Mages, bâton : deux choix hors guide", "Intelligence inférieure 2M (+5 Int, quelques pièces d'argent, formule chez un marchand) et Puissance des sorts (+30, formule trouvée en jeu)." }, en = { "Raid prep", "The frost mage list checked against each item's Wowhead page: Elixir of Frost Power gives +15 Frost (the guide said +10) for 30 min; the Imbue Precision and Cat Familiar scrolls last 1 h and Baked Salmon 15 min, and amounts follow; only enchants that fit the weapon you wear are offered; mages get two staff choices outside the guide (+5 Intellect, +30 Spell Power)." } },
+  } },
   { v = "1.0.0-beta.231", date = "2026-12-09", items = {
     { s = "fix", fr = { "Prépa raid : les quantités suivent maintenant la vraie durée des buffs sur Forever.", "Durées relevées sur Wowhead :" }, en = { "", "" } },
     { s = "fix", fr = { "", "les nouveaux élixirs de Forever (Hibou, Sages, Baleine, Grizzly, Mangouste, Mageblood supérieur, Robustesse supérieure) durent 30 min ; l'élixir des Arcanes supérieur dure 1 h ; le flacon, 2 h ;" }, en = { "", "" } },
@@ -68,8 +75,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.218", date = "2026-11-24", items = {
     { s = "fix", fr = { "La quête répétable des granules se rend toute seule.", "« More Unstable Magic » (Nuara Tremorhoof, Archmage Celindra) est une quête à part, avec son propre numéro : seule la première, « Unstable Magic », était prise et rendue automatiquement. Les deux le sont maintenant, tant que tu as des granules." }, en = { "The repeatable \"More Unstable Magic\" is taken and handed in automatically too, not only the first \"Unstable Magic\".", "" } },
-  } },
-  { v = "1.0.0-beta.217", date = "2026-11-23", items = {
-    { s = "fix", fr = { "Le n°1 de ta liste BiS a son badge même si ton objet n'est pas dans la liste.", "Quand l'objet porté n'était pas classé par Naowh, notre score décidait seul et pouvait refuser le badge au meilleur objet de la liste (l'Arcanoweave Cloak chez le marchand, face à une Deep Woodlands Cloak). Le n°1 de la liste passe maintenant devant, et l'infobulle dit « Liste BiS de Naowh : n°1, ton objet n'y est pas »." }, en = { "The BiS list's #1 gets its arrow even when the worn item is not in the list (Arcanoweave Cloak over a Deep Woodlands Cloak).", "" } },
   } },
 }

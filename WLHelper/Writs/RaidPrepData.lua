@@ -7,10 +7,10 @@ local D = RP.DATA
 
 D["DRUID/balance"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/druid/balance/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power" },
-    { slot = "2h", spell = 1248607, ids = { 8211 }, fx = "+55 Spell Power" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% crit chance" },
-    { slot = "mh", spell = 22749, ids = { 2504 }, fx = "+30 Spell Power (Phase 2)" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power" },
+    { slot = "2h", spell = 1248607, ids = { 8211 }, sub = 1378, fx = "+55 Spell Power" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% crit chance" },
+    { slot = "mh", spell = 22749, ids = { 2504 }, sub = 58867, fx = "+30 Spell Power (Phase 2)" },
     { slot = "head", spell = 22844, fx = "+8 Spell Power (needs a level 60 item)" },
     { slot = "legs", spell = 22844, fx = "+8 Spell Power (needs a level 60 item)" },
     { slot = "chest", item = 252487, fx = "+6 Spell Power, +40 Armor" },
@@ -43,7 +43,7 @@ D["DRUID/balance"] = { date = "2026-12-09", url = "https://www.wowhead.com/forev
 }
 D["DRUID/feral"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/druid/feral/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 20030, ids = { 1896 } },
+    { slot = "2h", spell = 20030, ids = { 1896 }, sub = 1378 },
     { slot = "head", item = 11647 },
     { slot = "head", item = 18329 },
     { slot = "head", item = 11646 },
@@ -121,10 +121,10 @@ D["DRUID/feraltank"] = { date = "2026-12-09", url = "https://www.wowhead.com/for
     { slot = "feet", item = 15564 },
     { slot = "feet", item = 252488 },
     { slot = "feet", spell = 1328948 },
-    { slot = "mh", spell = 1248760, ids = { 8721 } },
-    { slot = "2h", spell = 27837, ids = { 2646 } },
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "2h", spell = 20030, ids = { 1896 } },
+    { slot = "mh", spell = 1248760, ids = { 8721 }, sub = 189939 },
+    { slot = "2h", spell = 27837, ids = { 2646 }, sub = 1378 },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "2h", spell = 20030, ids = { 1896 }, sub = 1378 },
     { slot = "2h", item = 6043 },
     { slot = "mh", item = 5421 },
   },
@@ -176,10 +176,10 @@ D["DRUID/feraltank"] = { date = "2026-12-09", url = "https://www.wowhead.com/for
 }
 D["DRUID/resto"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/druid/restoration/enchants-consumables-pve-healer",
   ench = {
-    { slot = "2h", spell = 1248757, ids = { 8216 } },
-    { slot = "2h", spell = 1248636, ids = { 8212 } },
-    { slot = "mh", spell = 1248757, ids = { 8216 } },
-    { slot = "mh", spell = 22750, ids = { 2505 } },
+    { slot = "2h", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "2h", spell = 1248636, ids = { 8212 }, sub = 1378 },
+    { slot = "mh", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "mh", spell = 22750, ids = { 2505 }, sub = 58867 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", spell = 15406 },
     { slot = "head", spell = 22844 },
@@ -222,7 +222,7 @@ D["DRUID/resto"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["HUNTER/bm"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/hunter/beast-mastery/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 27837, ids = { 2646 } },
+    { slot = "2h", spell = 27837, ids = { 2646 }, sub = 1378 },
     { slot = "ranged", item = 10548 },
     { slot = "head", item = 18329 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -247,7 +247,7 @@ D["HUNTER/bm"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
 }
 D["HUNTER/mm"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/hunter/marksmanship/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 27837, ids = { 2646 } },
+    { slot = "2h", spell = 27837, ids = { 2646 }, sub = 1378 },
     { slot = "ranged", item = 10548 },
     { slot = "head", item = 11647 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -272,7 +272,7 @@ D["HUNTER/mm"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
 }
 D["HUNTER/surv"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/hunter/survival/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 27837, ids = { 2646 } },
+    { slot = "2h", spell = 27837, ids = { 2646 }, sub = 1378 },
     { slot = "ranged", item = 10548 },
     { slot = "head", item = 18329 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -297,8 +297,8 @@ D["HUNTER/surv"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["MAGE/arcane"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/mage/arcane/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% crit chance", req = "140 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219579, ids = { 7661 }, fx = "+6 Intellect, +5 Spirit", req = "300 Enchanting" },
     { slot = "head", spell = 22844, fx = "+8 Spell Power", req = "Level 60 item" },
     { slot = "neck", spell = 1249057, ids = { 8218 }, fx = "+6 Spell Power", req = "210 Enchanting" },
@@ -315,6 +315,8 @@ D["MAGE/arcane"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
     { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
     { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
+    { slot = "2h", spell = 7793, ids = { 723 }, sub = 1378, fx = "+5 Intellect", req = "100 Enchanting (vendor)", note = "Cheaper choice, not in the guide" },
+    { slot = "mh", spell = 22749, ids = { 2504 }, sub = 58867, fx = "+30 Spell Power", req = "300 Enchanting (found recipe)", note = "Not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -343,8 +345,8 @@ D["MAGE/arcane"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["MAGE/fire"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/mage/fire/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% crit chance", req = "140 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219579, ids = { 7661 }, fx = "+6 Intellect, +5 Spirit", req = "300 Enchanting" },
     { slot = "head", spell = 22844, fx = "+8 Spell Power", req = "Level 60 item" },
     { slot = "neck", spell = 1249057, ids = { 8218 }, fx = "+6 Spell Power", req = "210 Enchanting" },
@@ -358,6 +360,8 @@ D["MAGE/fire"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
     { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
     { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
+    { slot = "2h", spell = 7793, ids = { 723 }, sub = 1378, fx = "+5 Intellect", req = "100 Enchanting (vendor)", note = "Cheaper choice, not in the guide" },
+    { slot = "mh", spell = 22749, ids = { 2504 }, sub = 58867, fx = "+30 Spell Power", req = "300 Enchanting (found recipe)", note = "Not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -386,8 +390,8 @@ D["MAGE/fire"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
 }
 D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/mage/frost/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can give your next damage +100% crit chance", req = "140 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can give your next damage +100% crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219579, ids = { 7661 }, fx = "+6 Intellect, +5 Spirit", req = "300 Enchanting" },
     { slot = "head", spell = 22844, fx = "+8 Spell Power", req = "Libram of Focus, Dire Maul" },
     { slot = "neck", spell = 1249057, ids = { 8218 }, fx = "+6 Spell Power", req = "210 Enchanting" },
@@ -399,6 +403,8 @@ D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
     { slot = "hands", spell = 13948, ids = { 931 }, fx = "+1% casting speed", req = "250 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
     { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
     { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
+    { slot = "2h", spell = 7793, ids = { 723 }, sub = 1378, fx = "+5 Intellect", req = "100 Enchanting (vendor)", note = "Cheaper choice, not in the guide" },
+    { slot = "mh", spell = 22749, ids = { 2504 }, sub = 58867, fx = "+30 Spell Power", req = "300 Enchanting (found recipe)", note = "Not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -411,7 +417,7 @@ D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
     { k = "elixir", items = { 13454 }, fx = "+35 Spell Power" },
     { k = "elixir", items = { 250341 }, fx = "+20 MP5" },
     { k = "elixir", items = { 250329, 250335 }, any = true, fx = "+400 HP" },
-    { k = "elixir", items = { 17708 }, fx = "+10 Frost Spell Power" },
+    { k = "elixir", items = { 17708 }, fx = "+15 Frost Spell Power" },
     { k = "potion", items = { 13444 }, fx = "1350 to 2250 Mana" },
     { k = "potion", items = { 250937 }, qty = 2, fx = "+47 Spell Power for 30 sec" },
     { k = "potion", items = { 3387 }, opt = true, fx = "Immune to Physical Attacks for 6 sec" },
@@ -427,9 +433,9 @@ D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
 }
 D["PALADIN/holy"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/paladin/holy/enchants-consumables-pve-healer",
   ench = {
-    { slot = "2h", spell = 1248636, ids = { 8212 } },
-    { slot = "2h", spell = 1248805, ids = { 8217 } },
-    { slot = "mh", spell = 1248805, ids = { 8217 } },
+    { slot = "2h", spell = 1248636, ids = { 8212 }, sub = 1378 },
+    { slot = "2h", spell = 1248805, ids = { 8217 }, sub = 189939 },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", item = 18330 },
     { slot = "neck", spell = 1249058, ids = { 8219 } },
@@ -483,10 +489,10 @@ D["PALADIN/prot"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
     { slot = "feet", item = 15564 },
     { slot = "feet", item = 252487 },
     { slot = "feet", spell = 1328948 },
-    { slot = "mh", spell = 23800, ids = { 2564 } },
-    { slot = "mh", spell = 1248760, ids = { 8721 } },
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "mh", spell = 13898, ids = { 803 } },
+    { slot = "mh", spell = 23800, ids = { 2564 }, sub = 58867 },
+    { slot = "mh", spell = 1248760, ids = { 8721 }, sub = 189939 },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "mh", spell = 13898, ids = { 803 }, sub = 189939 },
     { slot = "mh", item = 5421 },
     { slot = "shield", spell = 20017, ids = { 1886 } },
     { slot = "shield", spell = 13689, ids = { 863 } },
@@ -530,8 +536,8 @@ D["PALADIN/prot"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
 }
 D["PALADIN/ret"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/paladin/retribution/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "2h", spell = 1219580, ids = { 7662 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378 },
     { slot = "2h", item = 6043 },
     { slot = "head", item = 18329, req = "Level 50" },
     { slot = "neck", spell = 1249057, ids = { 8218 } },
@@ -564,9 +570,9 @@ D["PALADIN/ret"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["PRIEST/disc"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/priest/discipline/enchants-consumables-pve-healer",
   ench = {
-    { slot = "2h", spell = 1248757, ids = { 8216 } },
-    { slot = "2h", spell = 1248636, ids = { 8212 } },
-    { slot = "mh", spell = 1248757, ids = { 8216 } },
+    { slot = "2h", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "2h", spell = 1248636, ids = { 8212 }, sub = 1378 },
+    { slot = "mh", spell = 1248757, ids = { 8216 }, sub = 189939 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", spell = 15406 },
     { slot = "head", spell = 22844 },
@@ -594,9 +600,9 @@ D["PRIEST/disc"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["PRIEST/holy"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/priest/holy/enchants-consumables-pve-healer",
   ench = {
-    { slot = "mh", spell = 1248757, ids = { 8216 } },
-    { slot = "2h", spell = 1248757, ids = { 8216 } },
-    { slot = "2h", spell = 1248636, ids = { 8212 } },
+    { slot = "mh", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "2h", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "2h", spell = 1248636, ids = { 8212 }, sub = 1378 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", item = 11649 },
     { slot = "head", item = 18330 },
@@ -625,8 +631,8 @@ D["PRIEST/holy"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
 }
 D["PRIEST/shadow"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/priest/shadow/enchants-consumables-pve-dps",
   ench = {
-    { slot = "2h", spell = 1219580, ids = { 7662 } },
-    { slot = "mh", spell = 1248757, ids = { 8216 } },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378 },
+    { slot = "mh", spell = 1248757, ids = { 8216 }, sub = 189939 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", item = 18330 },
     { slot = "neck", spell = 1249057, ids = { 8218 } },
@@ -655,8 +661,8 @@ D["PRIEST/shadow"] = { date = "2026-12-09", url = "https://www.wowhead.com/forev
 }
 D["ROGUE/assa"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/rogue/assassination/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "mh", spell = 23800, ids = { 2564 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "mh", spell = 23800, ids = { 2564 }, sub = 58867 },
     { slot = "head", item = 11647 },
     { slot = "head", item = 18329 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -690,8 +696,8 @@ D["ROGUE/assa"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
 }
 D["ROGUE/combat"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/rogue/combat/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "mh", spell = 23800, ids = { 2564 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "mh", spell = 23800, ids = { 2564 }, sub = 58867 },
     { slot = "head", item = 11647 },
     { slot = "head", item = 18329 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -725,8 +731,8 @@ D["ROGUE/combat"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
 }
 D["ROGUE/sub"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/rogue/subtlety/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "mh", spell = 23800, ids = { 2564 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "mh", spell = 23800, ids = { 2564 }, sub = 58867 },
     { slot = "head", item = 11647 },
     { slot = "head", item = 18329 },
     { slot = "neck", spell = 1249059, ids = { 904 } },
@@ -760,8 +766,8 @@ D["ROGUE/sub"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
 }
 D["SHAMAN/ele"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/shaman/elemental/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 1248805, ids = { 8217 } },
-    { slot = "2h", spell = 1219580, ids = { 7662 } },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939 },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", item = 18330 },
     { slot = "neck", spell = 1249057, ids = { 8218 } },
@@ -789,7 +795,7 @@ D["SHAMAN/ele"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
 }
 D["SHAMAN/enh"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/shaman/enhancement/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
     { slot = "head", item = 18329 },
     { slot = "neck", item = 249496 },
     { slot = "back", item = 273604 },
@@ -816,9 +822,9 @@ D["SHAMAN/enh"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
 }
 D["SHAMAN/resto"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/shaman/restoration/enchants-consumables-pve-healer",
   ench = {
-    { slot = "2h", spell = 1248636, ids = { 8212 } },
-    { slot = "mh", spell = 1248757, ids = { 8216 } },
-    { slot = "mh", spell = 22750, ids = { 2505 } },
+    { slot = "2h", spell = 1248636, ids = { 8212 }, sub = 1378 },
+    { slot = "mh", spell = 1248757, ids = { 8216 }, sub = 189939 },
+    { slot = "mh", spell = 22750, ids = { 2505 }, sub = 58867 },
     { slot = "oh", spell = 1219579, ids = { 7661 } },
     { slot = "head", spell = 22844 },
     { slot = "neck", spell = 1249058, ids = { 8219 } },
@@ -884,10 +890,10 @@ D["WARLOCK/aff"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
     { slot = "legs", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", spell = 1328948, fx = "+8% run speed", req = "280 Enchanting" },
     { slot = "feet", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219577, ids = { 7659 }, fx = "+9 Intellect", req = "300 Enchanting" },
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "2h", spell = 1248607, ids = { 8211 }, fx = "+55 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1248607, ids = { 8211 }, sub = 1378, fx = "+55 Spell Power", req = "300 Enchanting" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -923,10 +929,10 @@ D["WARLOCK/demo"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
     { slot = "legs", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", spell = 1328948, fx = "+8% run speed", req = "280 Enchanting" },
     { slot = "feet", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219577, ids = { 7659 }, fx = "+9 Intellect", req = "300 Enchanting" },
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "2h", spell = 1248607, ids = { 8211 }, fx = "+55 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1248607, ids = { 8211 }, sub = 1378, fx = "+55 Spell Power", req = "300 Enchanting" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -963,10 +969,10 @@ D["WARLOCK/destro"] = { date = "2026-12-09", url = "https://www.wowhead.com/fore
     { slot = "legs", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", spell = 1328948, fx = "+8% run speed", req = "280 Enchanting" },
     { slot = "feet", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
-    { slot = "mh", spell = 1248805, ids = { 8217 }, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
+    { slot = "mh", spell = 1248805, ids = { 8217 }, sub = 189939, fx = "Non-crits can make your next spell +100% Crit chance", req = "140 Enchanting" },
     { slot = "oh", spell = 1219577, ids = { 7659 }, fx = "+9 Intellect", req = "300 Enchanting" },
-    { slot = "2h", spell = 1219580, ids = { 7662 }, fx = "+65 Spell Power", req = "300 Enchanting" },
-    { slot = "2h", spell = 1248607, ids = { 8211 }, fx = "+55 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1219580, ids = { 7662 }, sub = 1378, fx = "+65 Spell Power", req = "300 Enchanting" },
+    { slot = "2h", spell = 1248607, ids = { 8211 }, sub = 1378, fx = "+55 Spell Power", req = "300 Enchanting" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -1004,8 +1010,8 @@ D["WARRIOR/arms"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
     { slot = "legs", item = 11645 },
     { slot = "feet", spell = 1328948 },
     { slot = "feet", spell = 20023, ids = { 1887 } },
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "2h", spell = 20030, ids = { 1896 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "2h", spell = 20030, ids = { 1896 }, sub = 1378 },
     { slot = "2h", item = 6043 },
   },
   cons = {
@@ -1038,7 +1044,7 @@ D["WARRIOR/arms"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
 }
 D["WARRIOR/fury"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/guide/classes/warrior/fury/enchants-consumables-pve-dps",
   ench = {
-    { slot = "mh", spell = 20034, ids = { 1900 } },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
     { slot = "head", item = 18329 },
     { slot = "shoulder", item = 18182 },
     { slot = "back", spell = 1219587, ids = { 7667 } },
@@ -1095,11 +1101,11 @@ D["WARRIOR/prot"] = { date = "2026-12-09", url = "https://www.wowhead.com/foreve
     { slot = "feet", item = 15564 },
     { slot = "feet", item = 252488 },
     { slot = "feet", spell = 1328948 },
-    { slot = "mh", spell = 23800, ids = { 2564 } },
-    { slot = "mh", spell = 1248760, ids = { 8721 } },
-    { slot = "mh", spell = 20034, ids = { 1900 } },
-    { slot = "mh", spell = 13898, ids = { 803 } },
-    { slot = "mh", spell = 23799, ids = { 2563 } },
+    { slot = "mh", spell = 23800, ids = { 2564 }, sub = 58867 },
+    { slot = "mh", spell = 1248760, ids = { 8721 }, sub = 189939 },
+    { slot = "mh", spell = 20034, ids = { 1900 }, sub = 189939 },
+    { slot = "mh", spell = 13898, ids = { 803 }, sub = 189939 },
+    { slot = "mh", spell = 23799, ids = { 2563 }, sub = 58867 },
     { slot = "mh", item = 5421 },
     { slot = "shield", spell = 20017, ids = { 1886 } },
     { slot = "shield", spell = 13817, ids = { 929 } },
