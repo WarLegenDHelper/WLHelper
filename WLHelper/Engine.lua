@@ -680,7 +680,7 @@ local function MakeNodes(sel, cls)
           if pq.f and pq.f.i and pq.f.n and pq.d and pq.role == "main" then ns._insideFinish[pq.f.n] = pq.d end
         end
       end
-      startDg = ns._insideFinish[sl.n] or home
+      startDg = q.sd or ns._insideFinish[sl.n] or home
     end
     -- an item start dropped in the dungeon ("Item start: Glowing Shard, dropped by Mutanus"): taken
     -- there even when the data gives the turn-in NPC as the giver
@@ -774,7 +774,10 @@ local function MakeNodes(sel, cls)
     local tdeps = { A }
     for _, o in ipairs(outs) do table.insert(tdeps, o) end
     if C then table.insert(tdeps, C) end
-    if fl and fl.i then T = add({ kind = "t", q = qid, ins = home, npc = fl.n, d = home, pre = isPre, deps = tdeps })
+    -- q.fd / q.sd: the dungeon where an NPC inside gives or takes the quest when it is not the quest's
+    -- own (Falrin Treeshaper, in the Dire Maul library, for the Blackrock Depths Dungeon Set 2 chain;
+    -- report: "it sends me to BRD, it is Dire Maul North")
+    if fl and fl.i then local fdg = q.fd or home; T = add({ kind = "t", q = qid, ins = fdg, npc = fl.n, d = fdg, pre = isPre, deps = tdeps })
     elseif fl then T = add({ kind = "t", q = qid, loc = fl, npc = fl.n, d = home, pre = isPre, deps = tdeps })
     else T = add({ kind = "t", q = qid, unknown = true, npc = q.ft, d = home, pre = isPre, deps = tdeps }) end
     return A, T

@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.225", date = "2026-12-09", items = {
+    { s = "fix", fr = { "Set de donjon 2 (T0.5) : Falrin Treeshaper est à Hache-tripes, plus à Blackrock.", "Le guide envoyait rendre « Le vieil ami d'Anthion » « dans le donjon » de Blackrock Depths. Falrin est dans la bibliothèque de Hache-tripes ; le plus rapide est d'y aller par Hache-tripes Nord (clé en croissant). Le rendu de cette quête et la prise de « La vendetta de Falrin », de « L'enchantement du provocateur » et du « Défi » se font maintenant à Hache-tripes Nord. Les Perles de guerre ogres sont aussi indiquées à Hache-tripes Nord." }, en = { "Dungeon Set 2", "Falrin Treeshaper is in the Dire Maul library (fastest through Dire Maul North, Crescent Key), not in Blackrock Depths: Anthion's Old Friend is turned in there, and Falrin's Vendetta, The Instigator's Enchantment and The Challenge are taken there." } },
+  } },
   { v = "1.0.0-beta.224", date = "2026-11-30", items = {
     { s = "add", fr = { "Les données de quêtes sont livrées avec WL Helper.", "LibForeverData (la base de quêtes de Polestar, dont la fenêtre Sacs a besoin) arrive maintenant avec WL Helper, sous le nom « WL Helper - Forever data » : plus besoin de la chercher ni de l'installer à part. Elle est mise à jour à chaque version de WL Helper (ici 2026.11.2). Si tu as déjà LibForeverData ou Polestar, la copie la plus récente est utilisée." }, en = { "LibForeverData now ships with WL Helper as \"WL Helper - Forever data\", refreshed at each release (2026.11.2 here); with Polestar or LibForeverData installed too, the newest copy is used.", "" } },
   } },
@@ -46,8 +49,5 @@ ns.WHATSNEW = {
   { v = "1.0.0-beta.211", date = "2026-11-23", items = {
     { s = "fix", fr = { "T0.5 du mage : la dernière quête dit quoi apporter.", "Saving the Best for Last demande la Magister's Crown et les Magister's Robes (vérifié sur Wowhead WoW Forever). Les deux sont liées au ramassage : la couronne tombe sur Darkmaster Gandling à Scholomance (environ 12 %), la robe sur General Drakkisath au pic Rochenoire supérieur (environ 10 %). Le guide te dit de les garder de n'importe quel passage." }, en = { "Mage Dungeon Set 2", "Saving the Best for Last now lists Magister's Crown (Darkmaster Gandling) and Magister's Robes (General Drakkisath), both bind on pickup." } },
     { s = "fix", fr = { "Rapport de mémoire plus juste.", "À côté du temps le plus lent, il donne maintenant la moyenne : une seule ouverture de carte lente, comme la première après un écran de chargement, ne fait plus croire que la carte est lente." }, en = { "Memory report", "The average time is shown beside the slowest one." } },
-  } },
-  { v = "1.0.0-beta.210", date = "2026-11-23", items = {
-    { s = "fix", fr = { "La flèche ne vise plus un point quand tu es déjà au milieu des monstres.", "Les échantillons de venin de Silithus (T0.5, An Earnest Proposition) se farment maintenant sur une zone de six camps de scorpides, et non plus sur un seul point. Dans un camp, la flèche te dit « Dans la zone » ; ailleurs, elle t'envoie au camp le plus proche. Même chose pour quelques autres quêtes de farm : les chauves-souris et les chiens de la peste des Maleterres de l'Est, les Swamp Talkers du marais des Chagrins, les Azsharite Formations d'Azshara et les yétis d'Hivernale." }, en = { "Farming objectives", "Silithus Venom Samples and a few other kill or loot quests now use a zone of camps; in a camp the arrow says \"In the area\" instead of pointing at one spot." } },
   } },
 }

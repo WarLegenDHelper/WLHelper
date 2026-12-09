@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.225] — 2026-12-09
+
+### Corrigé / Fixed
+- **Set de donjon 2 (T0.5) : Falrin Treeshaper est à Hache-tripes, plus à Blackrock.** Le guide envoyait rendre « Le vieil ami d'Anthion » « dans le donjon » de Blackrock Depths. Falrin est dans la bibliothèque de Hache-tripes ; le plus rapide est d'y aller par Hache-tripes Nord (clé en croissant). Le rendu de cette quête et la prise de « La vendetta de Falrin », de « L'enchantement du provocateur » et du « Défi » se font maintenant à Hache-tripes Nord. Les Perles de guerre ogres sont aussi indiquées à Hache-tripes Nord.
+  *Dungeon Set 2: Falrin Treeshaper is in the Dire Maul library (fastest through Dire Maul North, Crescent Key), not in Blackrock Depths: Anthion's Old Friend is turned in there, and Falrin's Vendetta, The Instigator's Enchantment and The Challenge are taken there.*
+
 ## [1.0.0-beta.224] — 2026-11-30
 
 ### Ajouté / Added
