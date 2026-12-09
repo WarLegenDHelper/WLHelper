@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.229] — 2026-12-09
+
+### Ajouté / Added
+- **Prépa raid : le prix des enchantements et l'achat de leurs composants.**
+  - **Chaque enchantement montre le coût de ses composants à l'HV.** Le détail (quantité, ce que tu as déjà, prix) est dans l'infobulle. Le haut de la fenêtre donne le total pour les emplacements encore vides.
+  - **Bouton « Composants »** : il ouvre la page d'achat de chaque composant qui te manque, l'un après l'autre, comme « Tout acheter ». Tu donnes ensuite les composants à un enchanteur.
+  - **« N choix »** sur un emplacement montre les autres enchantements du guide, chacun avec son coût. Un clic en choisit un autre : son coût remplace celui du premier choix.
+  - **Mages : « Hâte mineure » ajoutée aux gants** (+1 % de vitesse d'incantation, environ 2 po de composants), à côté de « Puissance du Givre » (+20, plus de 200 po). Ce choix moins cher n'est pas dans le guide Wowhead.
+  *Raid prep: each enchant now shows its materials' AH cost (details in the tooltip, total for the missing ones at the top), a "Materials" button opens each missing material's buy page in turn, "N choices" lists the guide's other enchants with their cost, and mages get Minor Haste on gloves as a cheap choice beside Frost Power.*
+
 ## [1.0.0-beta.228] — 2026-12-09
 
 ### Ajouté / Added

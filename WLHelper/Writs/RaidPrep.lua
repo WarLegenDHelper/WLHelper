@@ -57,9 +57,12 @@ ns.AddEnglish({
         "Buying opens item by item: click Buy in the game's window each time.",
     ["Farouche (tank)"] = "Feral (tank)",
     ["Raid :"] = "Raid:",
+    ["Composants"] = "Materials",
+    ["Composants :"] = "Materials:",
+    ["composants ?"] = "materials ?",
+    ["Tu as déjà tous les composants."] = "You already have every material.",
+    ["composants des manquants : ~%s"] = "materials for the missing ones: ~%s",
     ["Aucun raid précis"] = "No raid in particular",
-    ["+%d autres choix"] = "+%d other choices",
-    ["Autres choix du guide :"] = "The guide's other choices:",
 })
 
 local S, C = ns.S, ns.S and ns.S.C
@@ -364,6 +367,72 @@ function RP.EnchantName(e)
     return e.name or "?"
 end
 
+-- ---------------------------------------------------------------- enchant materials
+-- What an enchant takes, read on its Wowhead WoW Forever page (2026-12-09): { item, count, ... }.
+-- Any other enchant: Naowh Professions' recipe data when that addon is installed (read live).
+RP.REAGENTS = {
+    [1219580] = { 20725, 3, 16204, 24, 12938, 1, 8831, 6 },              -- 2H Weapon - Spellblasting
+    [1248805] = { 11083, 8, 11084, 6, 11082, 2, 249409, 2, 249410, 4 },  -- Weapon - Revelation
+    [1219579] = { 14344, 6, 16204, 18, 7082, 1, 7080, 1 },               -- Off-Hand - Wisdom
+    [1249057] = { 11175, 5, 11178, 2, 11176, 8, 249409, 2, 249430, 2 },  -- Necklace - Spell Power
+    [20028] = { 16203, 3, 14343, 1 },                                    -- Chest - Major Intellect
+    [1220624] = { 16203, 3, 16204, 9, 12808, 12, 8831, 2 },              -- Bracer - Greater Spellpower
+    [25074] = { 20725, 3, 14344, 10, 7080, 4 },                          -- Gloves - Frost Power
+    [1328948] = { 11178, 2, 11176, 8, 11175, 2, 12361, 1 },              -- Boots - Speed
+    [13948] = { 11178, 1, 8153, 1 },                                     -- Gloves - Minor Haste
+}
+local naowhTried = false
+local function NaowhReagents(spell)
+    local N = _G.NaowhForever
+    local P = type(N) == "table" and N.Professions
+    if type(P) ~= "table" then return nil end
+    if not P.RecipeReagents and not naowhTried then
+        naowhTried = true
+        local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+        if load and not (InCombatLockdown and InCombatLockdown()) then pcall(load, "NaowhForever_ProfessionsData") end
+    end
+    local t = type(P.RecipeReagents) == "table" and P.RecipeReagents[spell]
+    return type(t) == "table" and t or nil
+end
+function RP.Reagents(e)
+    if not (e and e.spell) then return nil end
+    return RP.REAGENTS[e.spell] or NaowhReagents(e.spell)
+end
+-- copper for the materials at the AH prices; true when some material has no price
+function RP.EnchantCost(e)
+    local r = RP.Reagents(e)
+    if not r then return nil end
+    local total, unknown = 0, false
+    for i = 1, #r - 1, 2 do
+        local p = RP.Price(r[i])
+        if p then total = total + p * r[i + 1] else unknown = true end
+    end
+    return total, unknown
+end
+-- the materials still to buy (what you hold counts)
+function RP.EnchantBuyList(e)
+    local r = RP.Reagents(e)
+    local list = {}
+    for i = 1, #(r or {}) - 1, 2 do
+        local need = r[i + 1] - RP.Have(r[i])
+        local _, src = RP.Price(r[i])
+        if need > 0 and src ~= "absent" then list[#list + 1] = { id = r[i], qty = need } end
+    end
+    return list
+end
+-- the enchant chosen for a slot (the guide's first unless the player picked another)
+function RP.EnchantPick(spec, row)
+    local key = (spec or "") .. "#" .. row.slot
+    local p = CharDB().epick and CharDB().epick[key]
+    for _, e in ipairs(row.list) do if p and (e.spell or e.item) == p then return e end end
+    return row.list[1]
+end
+function RP.SetEnchantPick(spec, slot, e)
+    local d = CharDB()
+    d.epick = d.epick or {}
+    d.epick[(spec or "") .. "#" .. slot] = e and (e.spell or e.item) or nil
+end
+
 -- ---------------------------------------------------------------- window
 local win
 local open = {}           -- [line key] = true: its other choices shown
@@ -507,6 +576,16 @@ local function MakeEnchant(parent)
     r.name = S.Text(r, S.F.label, C.fg); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
     r.fx = S.Text(r, S.F.meta, C.muted); r.fx:SetJustifyH("LEFT"); r.fx:SetWordWrap(false)
     r.state = S.Text(r, S.F.label, C.ok); r.state:SetJustifyH("RIGHT"); r.state:SetWordWrap(false)
+    r.cost = S.Text(r, S.F.label, C.text); r.cost:SetJustifyH("RIGHT"); r.cost:SetWordWrap(false)
+    r.more = CreateFrame("Button", nil, r)
+    r.more.text = S.Text(r.more, S.F.meta, C.muted); r.more.text:SetPoint("RIGHT"); r.more.text:SetJustifyH("RIGHT")
+    r.more:SetScript("OnClick", function() if r.okey then open[r.okey] = not open[r.okey] or nil; RP.Fill() end end)
+    r.buy = S.Button(r, L("Composants"), 96, 22, "secondary", function()
+        if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
+        local list = RP.EnchantBuyList(r.e)
+        if #list == 0 then WP.Print(L("Tu as déjà tous les composants.")); return end
+        if WP.Scan then WP.Scan.BuyQueue(list) end
+    end)
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
         local e = self.e
@@ -517,14 +596,23 @@ local function MakeEnchant(parent)
         if not ok and e.spell and GameTooltip.SetSpellByID then ok = pcall(GameTooltip.SetSpellByID, GameTooltip, e.spell) end
         if not ok then GameTooltip:SetText(RP.EnchantName(e)) end
         if e.req then GameTooltip:AddLine(string.format(L("Demande à un enchanteur ; requis : %s"), RP.Effect(e.req)), C.hint[1], C.hint[2], C.hint[3], true) end
-        if self.alts and #self.alts > 1 then
+        local rg = RP.Reagents(e)
+        if rg then
             GameTooltip:AddLine(" ")
-            GameTooltip:AddLine(L("Autres choix du guide :"), C.muted[1], C.muted[2], C.muted[3])
-            for i = 2, #self.alts do GameTooltip:AddLine("· " .. RP.EnchantName(self.alts[i]), C.fg[1], C.fg[2], C.fg[3]) end
+            GameTooltip:AddLine(L("Composants :"), C.muted[1], C.muted[2], C.muted[3])
+            for i = 1, #rg - 1, 2 do
+                local p = RP.Price(rg[i])
+                GameTooltip:AddDoubleLine(string.format("%d × %s  (%d)", rg[i + 1], ItemName(rg[i]) or ("#" .. rg[i]), RP.Have(rg[i])),
+                    p and S.Money(p * rg[i + 1]) or "?", C.fg[1], C.fg[2], C.fg[3], C.text[1], C.text[2], C.text[3])
+            end
         end
+        if self.alt then GameTooltip:AddLine(L("Clic : choisir celui-ci"), C.hint[1], C.hint[2], C.hint[3]) end
         GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+    r:SetScript("OnClick", function(self)
+        if self.alt and self.row then RP.SetEnchantPick(RP.SpecKey(), self.row.slot, self.e); RP.Fill() end
+    end)
     return r
 end
 
@@ -532,23 +620,49 @@ local STATE = {
     done = { "Fait", "ok" }, enchanted = { "Enchanté", "ok" }, other = { "Autre enchantement", "gold" },
     missing = { "Manquant", "warn" }, empty = { "Rien d'équipé", "faint" },
 }
-local function PaintEnchant(r, W, row)
-    local e = row.list[1]
-    r.e = e
-    r:SetSize(W, ROW_H)
+local function CostText(e)
+    local c, unknown = RP.EnchantCost(e)
+    if not c then return Colored(L("composants ?"), C.faint) end
+    return "~" .. S.Money(c) .. (unknown and " +?" or "")
+end
+-- one enchant line: the slot's pick (alt: one of the guide's other choices, indented)
+local function PaintEnchant(r, W, row, e, alt, spec)
+    r.e, r.row, r.alt = e, row, alt
+    r.okey = "ench#" .. row.slot
+    r:SetSize(W, alt and ALT_H or ROW_H)
+    r.bg:SetShown(not alt)
+    r.slot:SetShown(not alt)
     r.slot:SetText(row.label); r.slot:ClearAllPoints(); r.slot:SetPoint("LEFT", 8, 0); r.slot:SetWidth(88)
-    local st = STATE[row.state] or STATE.missing
-    r.state:SetText(L(st[1])); local c = C[st[2]] or C.fg; r.state:SetTextColor(c[1], c[2], c[3])
-    r.state:SetWidth(140); r.state:ClearAllPoints(); r.state:SetPoint("RIGHT", -10, 0)
-    local x, textW = 100, math.max(60, W - 100 - 160)
-    -- the guide's pick; its alternatives in the tooltip
+    local right = 8
+    r.buy:ClearAllPoints(); r.buy:SetPoint("RIGHT", -right, 0)
+    local need = row.state == "missing" or row.state == "other" or alt
+    r.buy:SetShown(need and RP.Reagents(e) ~= nil)
+    right = right + 96 + 10
+    r.cost:SetText(CostText(e)); r.cost:SetWidth(110); r.cost:ClearAllPoints(); r.cost:SetPoint("RIGHT", -right, 0)
+    right = right + 110 + 10
+    if alt then r.state:Hide()
+    else
+        local st = STATE[row.state] or STATE.missing
+        r.state:SetText(L(st[1])); local c = C[st[2]] or C.fg; r.state:SetTextColor(c[1], c[2], c[3])
+        r.state:SetWidth(120); r.state:ClearAllPoints(); r.state:SetPoint("RIGHT", -right, 0); r.state:Show()
+    end
+    right = right + 120 + 10
+    if not alt and #row.list > 1 then
+        r.more.text:SetText(string.format(L("%d choix"), #row.list) .. (open[r.okey] and " ▾" or " ›"))
+        local mw = math.ceil(root.TextWidth and root.TextWidth(r.more.text) or 52) + 4
+        r.more:SetSize(mw, 20); r.more:ClearAllPoints(); r.more:SetPoint("RIGHT", -right, 0); r.more:Show()
+        right = right + mw + 10
+    else r.more:Hide() end
+    local x = 100
+    local textW = math.max(60, W - x - right)
+    local pick = RP.EnchantPick(spec, row)
     local name = RP.EnchantName(e)
-    if #row.list > 1 then name = name .. Colored("  " .. string.format(L("+%d autres choix"), #row.list - 1), C.muted) end
-    r.alts = row.list
-    r.name:SetText(name); r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", x, -5)
+    if alt and e == pick then name = "✓ " .. name end
+    r.name:SetText(name); r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", x, alt and -4 or -5)
     local fx = RP.Effect(e.fx or "")
+    if e.note then fx = (fx ~= "" and (fx .. "  ·  ") or "") .. Colored(RP.Effect(e.note), C.gold) end
     if e.req then fx = (fx ~= "" and (fx .. "  ·  ") or "") .. string.format(L("Requis : %s"), RP.Effect(e.req)) end
-    r.fx:SetText(fx); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, -21)
+    r.fx:SetText(fx); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, alt and -18 or -21)
 end
 
 local function Header(child, text, count, y, W)
@@ -577,7 +691,17 @@ function RP.Fill()
     local ench = d and RP.Enchants(spec) or {}
     local done = 0
     for _, e in ipairs(ench) do if e.state == "done" or e.state == "enchanted" then done = done + 1 end end
-    win.countSub:SetText(#ench > 0 and string.format(L("%d/%d enchantements faits"), done, #ench) or "")
+    local ecost, eunk = 0, false
+    for _, row in ipairs(ench) do
+        if row.state == "missing" then
+            local c, u = RP.EnchantCost(RP.EnchantPick(spec, row))
+            if c then ecost = ecost + c else eunk = true end
+            if u then eunk = true end
+        end
+    end
+    local sub = #ench > 0 and string.format(L("%d/%d enchantements faits"), done, #ench) or ""
+    if ecost > 0 then sub = sub .. "  ·  " .. string.format(L("composants des manquants : ~%s"), S.Money(ecost) .. (eunk and " +?" or "")) end
+    win.countSub:SetText(sub)
     if d then
         y = Header(child, L("Consommables"), #lines, y, W)
         for _, l in ipairs(lines) do
@@ -597,11 +721,19 @@ function RP.Fill()
         y = y + 12
         if #ench > 0 then
             y = Header(child, L("Enchantements"), #ench, y, W)
-            for _, e in ipairs(ench) do
+            for _, row in ipairs(ench) do
                 local r = Take("ench", MakeEnchant, child)
-                PaintEnchant(r, W, e)
+                PaintEnchant(r, W, row, RP.EnchantPick(spec, row), false, spec)
                 r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
                 y = y + ROW_H + 2
+                if open["ench#" .. row.slot] then
+                    for _, e in ipairs(row.list) do
+                        local ar = Take("ench", MakeEnchant, child)
+                        PaintEnchant(ar, W, row, e, true, spec)
+                        ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
+                        y = y + ALT_H + 2
+                    end
+                end
             end
         end
     end

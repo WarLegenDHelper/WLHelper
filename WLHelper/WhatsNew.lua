@@ -2,6 +2,13 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.229", date = "2026-12-09", items = {
+    { s = "add", fr = { "Prépa raid : le prix des enchantements et l'achat de leurs composants.", "" }, en = { "", "" } },
+    { s = "add", fr = { "Chaque enchantement montre le coût de ses composants à l'HV.", "Le détail (quantité, ce que tu as déjà, prix) est dans l'infobulle. Le haut de la fenêtre donne le total pour les emplacements encore vides." }, en = { "", "" } },
+    { s = "add", fr = { "Bouton « Composants »", "Il ouvre la page d'achat de chaque composant qui te manque, l'un après l'autre, comme « Tout acheter ». Tu donnes ensuite les composants à un enchanteur." }, en = { "", "" } },
+    { s = "add", fr = { "« N choix »", "Sur un emplacement montre les autres enchantements du guide, chacun avec son coût. Un clic en choisit un autre : son coût remplace celui du premier choix." }, en = { "", "" } },
+    { s = "add", fr = { "Mages : « Hâte mineure » ajoutée aux gants", ", à côté de « Puissance du Givre » (+20, plus de 200 po). Ce choix moins cher n'est pas dans le guide Wowhead." }, en = { "Raid prep", "Each enchant now shows its materials' AH cost (details in the tooltip, total for the missing ones at the top), a \"Materials\" button opens each missing material's buy page in turn, \"N choices\" lists the guide's other enchants with their cost, and mages get Minor Haste on gloves as a cheap choice beside Frost Power." } },
+  } },
   { v = "1.0.0-beta.228", date = "2026-12-09", items = {
     { s = "add", fr = { "Prépa raid : les consommables et les enchantements de ta spé, achetés à l'HV en un clic", ". T-96." }, en = { "", "" } },
     { s = "add", fr = { "La liste vient des guides « Enchants & Consumables » de Wowhead pour WoW Forever", ", une page par spé (28 spés), relevée le 9 décembre. Elle tient compte des objets propres à Forever : élixirs du hibou, des sages, de la baleine, Mageblood supérieur, flacons pour Hyjal, etc." }, en = { "", "" } },
@@ -58,8 +65,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.215", date = "2026-11-23", items = {
     { s = "fix", fr = { "Sacs ne propose plus de jeter un objet qu'aucune quête connue n'utilise.", "La liste « À détruire toi-même » mettait des objets que nos données ne savent pas relier à une quête : le Unadorned Seal of Ascension (la clé du pic Rochenoire supérieur), Omokk's Head et Warosh's Scroll (Urok Doomhowl), les Deadwood Tribal Beads (monnaie des furbolgs Barkskin). Ne pas les connaître ne veut pas dire qu'ils sont inutiles : ils ne sont plus listés. Seuls restent les objets d'une quête rendue, et ceux d'une quête d'une autre faction ou classe." }, en = { "The Bags window no longer lists items no known quest uses (the Upper Blackrock Spire seal, Omokk's Head, Warosh's Scroll, the Barkskin beads): unknown is not useless.", "" } },
-  } },
-  { v = "1.0.0-beta.214", date = "2026-11-23", items = {
-    { s = "chg", fr = { "Les objectifs de farm vont sur la zone bleue du jeu, avec un point fixe.", "Le guide ne calcule plus ses propres zones de farm : elles ne collaient pas aux zones bleues de la carte et leur point te suivait à chaque pas. Le GPS va maintenant sur la zone de quête du jeu (la zone bleue), sinon sur le point de l'objectif dans nos données, et ce point ne bouge plus pendant que tu farmes. Les contours en pointillés et l'étiquette « Dans la zone » sont retirés." }, en = { "Farm objectives use the game's blue quest area as one fixed point, as other guides do: our own outlines and the spot that followed you are gone.", "" } },
   } },
 }

@@ -392,6 +392,7 @@ D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
     { slot = "hands", spell = 25074, ids = { 2615 }, fx = "+20 Frost Spell Power", req = "300 Enchanting" },
     { slot = "legs", spell = 22844, fx = "+8 Spell Power", req = "Libram of Focus, Dire Maul" },
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
+    { slot = "hands", spell = 13948, ids = { 931 }, fx = "+1% casting speed", req = "250 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
