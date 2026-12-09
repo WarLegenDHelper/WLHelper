@@ -6,6 +6,18 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.228] — 2026-12-09
+
+### Ajouté / Added
+- **Prépa raid : les consommables et les enchantements de ta spé, achetés à l'HV en un clic** (« /wl raid », ou Accueil > Progresser > Prépa raid). T-96.
+  - **La liste vient des guides « Enchants & Consumables » de Wowhead pour WoW Forever**, une page par spé (28 spés), relevée le 9 décembre. Elle tient compte des objets propres à Forever : élixirs du hibou, des sages, de la baleine, Mageblood supérieur, flacons pour Hyjal, etc.
+  - **Pour chaque ligne : ce que tu as (sacs et banque) sur ce qu'il faut pour un raid, et le prix.** Le prix vient du scan de l'HV de WL Helper, sinon d'Auctionator ou de TSM. Clic gauche sur le compteur : +1 ; clic droit : -1. Les lignes de situation (potions d'utilité, protections, explosifs d'ingénieur) commencent à 0.
+  - **Les alternatives** : quand le guide donne plusieurs choix (« prends le moins cher »), la ligne prend le moins cher selon le dernier scan, et « N choix » montre les autres avec leur prix. Un clic en choisit un autre.
+  - **Scanner les prix**, puis **Tout acheter** : la page d'achat de chaque objet manquant s'ouvre l'une après l'autre avec la bonne quantité. Tu cliques sur Acheter dans la fenêtre du jeu à chaque fois. Un objet que le scan n'a pas vu en vente est sauté.
+  - **Le raid visé** : « Onyxia » ajoute 2 potions de protection contre le Feu supérieures (Souffle profond). « Hyjal / Barrow Deeps » propose les flacons Natural de Forever, dont le bonus (toucher, critique, hâte...) ne marche que là-bas.
+  - **Enchantements** : pour chaque emplacement, l'enchantement conseillé, et ce que tu portes : fait, autre enchantement, ou manquant. Une arme à deux mains prend aussi les enchantements à une main (Croisé). Les autres choix du guide sont dans l'infobulle. Pour les arcanums et les kits d'armure, WL Helper voit seulement qu'un enchantement est là, sans savoir lequel.
+  *Raid prep: the consumables and enchants Wowhead's WoW Forever guides recommend for your spec, what you have against what a raid needs, prices from the AH scan (else Auctionator or TSM), the cheaper choices, raid extras (Onyxia fire protection, the Hyjal flasks), one button that opens each missing item's buy page in turn, and the enchants you wear checked slot by slot ("/wl raid").*
+
 ## [1.0.0-beta.227] — 2026-12-09
 
 ### Corrigé / Fixed

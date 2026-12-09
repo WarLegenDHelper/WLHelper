@@ -41,3 +41,6 @@ Fonctionne avec (optionnel, lu en direct, rien n'est copié) :
 Module Améliorations :
 - WLHelper_Gear (addon séparé livré à côté, GPLv3) : moteur de Geared Forever de Nathan, repris et modifié
   (voir WLHelper_Gear/NOTICE.md). WL Helper ne contient pas ce code : il appelle seulement son API.
+
+Raid prep (Writs/RaidPrepData.lua): which consumables and enchants each spec uses comes from
+Wowhead's WoW Forever "Enchants & Consumables" class guides (wowhead.com/forever), read 2026-12-09.

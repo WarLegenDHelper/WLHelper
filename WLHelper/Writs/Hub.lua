@@ -64,6 +64,10 @@ WP.HUB = {
     { key = "best", group = "quests", label = "Meilleur équipement", icon = { hd = "star" },
       available = function() return Has("Best", "Toggle") end,
       open = function() if WP.Best then WP.Best.Toggle() end end, settings = "upgrades" },
+    -- consumables and enchants for raids, from Wowhead's WoW Forever guides, bought at the AH
+    { key = "raidprep", group = "quests", label = "Prépa raid", icon = { hd = "bag" },
+      available = function() return Has("RaidPrep", "Toggle") end,
+      open = function() if WP.RaidPrep then WP.RaidPrep.Toggle(true) end end },
     -- the reputations guide, a page of this window (report: "I can't even see where the
     -- reputations guide is"; "reputation in best gear makes no sense")
     { key = "reps", group = "quests", label = "Réputations", icon = { hd = "flag" },

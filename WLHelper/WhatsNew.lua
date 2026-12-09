@@ -2,6 +2,15 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.228", date = "2026-12-09", items = {
+    { s = "add", fr = { "Prépa raid : les consommables et les enchantements de ta spé, achetés à l'HV en un clic", ". T-96." }, en = { "", "" } },
+    { s = "add", fr = { "La liste vient des guides « Enchants & Consumables » de Wowhead pour WoW Forever", ", une page par spé (28 spés), relevée le 9 décembre. Elle tient compte des objets propres à Forever : élixirs du hibou, des sages, de la baleine, Mageblood supérieur, flacons pour Hyjal, etc." }, en = { "", "" } },
+    { s = "add", fr = { "Pour chaque ligne : ce que tu as (sacs et banque) sur ce qu'il faut pour un raid, et le prix.", "Le prix vient du scan de l'HV de WL Helper, sinon d'Auctionator ou de TSM. Clic gauche sur le compteur : +1 ; clic droit : -1. Les lignes de situation (potions d'utilité, protections, explosifs d'ingénieur) commencent à 0." }, en = { "", "" } },
+    { s = "add", fr = { "Les alternatives", "Quand le guide donne plusieurs choix (« prends le moins cher »), la ligne prend le moins cher selon le dernier scan, et « N choix » montre les autres avec leur prix. Un clic en choisit un autre." }, en = { "", "" } },
+    { s = "add", fr = { "Scanner les prix", ", puis **Tout acheter** : la page d'achat de chaque objet manquant s'ouvre l'une après l'autre avec la bonne quantité. Tu cliques sur Acheter dans la fenêtre du jeu à chaque fois. Un objet que le scan n'a pas vu en vente est sauté." }, en = { "", "" } },
+    { s = "add", fr = { "Le raid visé", "« Onyxia » ajoute 2 potions de protection contre le Feu supérieures (Souffle profond). « Hyjal / Barrow Deeps » propose les flacons Natural de Forever, dont le bonus (toucher, critique, hâte...) ne marche que là-bas." }, en = { "", "" } },
+    { s = "add", fr = { "Enchantements", "Pour chaque emplacement, l'enchantement conseillé, et ce que tu portes : fait, autre enchantement, ou manquant. Une arme à deux mains prend aussi les enchantements à une main (Croisé). Les autres choix du guide sont dans l'infobulle. Pour les arcanums et les kits d'armure, WL Helper voit seulement qu'un enchantement est là, sans savoir lequel." }, en = { "Raid prep", "The consumables and enchants Wowhead's WoW Forever guides recommend for your spec, what you have against what a raid needs, prices from the AH scan (else Auctionator or TSM), the cheaper choices, raid extras (Onyxia fire protection, the Hyjal flasks), one button that opens each missing item's buy page in turn, and the enchants you wear checked slot by slot (\"/wl raid\")." } },
+  } },
   { v = "1.0.0-beta.227", date = "2026-12-09", items = {
     { s = "fix", fr = { "Set de donjon 2 (T0.5) : la chaîne vérifiée quête par quête sur Wowhead Forever.", "" }, en = { "", "" } },
     { s = "fix", fr = { "L'amulette de Valthalak dépend de ta classe.", "Bodley donne une version différente selon la classe, et le guide montrait toujours Mor Grayhoof. Un mage invoque Mor Grayhoof (Pic Rochenoire inférieur) pour le morceau gauche, puis Jarien et Sothos (Stratholme) pour le morceau droit. Un voleur : Jarien et Sothos, puis Isalien. Un guerrier : Mor Grayhoof, puis Isalien. Un prêtre : Kormok, puis Jarien et Sothos. Wowhead ne donne pas encore la version du morceau droit pour paladin, chasseur, chaman, démoniste et druide : le guide montre alors les deux possibles." }, en = { "", "" } },
@@ -52,8 +61,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.214", date = "2026-11-23", items = {
     { s = "chg", fr = { "Les objectifs de farm vont sur la zone bleue du jeu, avec un point fixe.", "Le guide ne calcule plus ses propres zones de farm : elles ne collaient pas aux zones bleues de la carte et leur point te suivait à chaque pas. Le GPS va maintenant sur la zone de quête du jeu (la zone bleue), sinon sur le point de l'objectif dans nos données, et ce point ne bouge plus pendant que tu farmes. Les contours en pointillés et l'étiquette « Dans la zone » sont retirés." }, en = { "Farm objectives use the game's blue quest area as one fixed point, as other guides do: our own outlines and the spot that followed you are gone.", "" } },
-  } },
-  { v = "1.0.0-beta.213", date = "2026-11-23", items = {
-    { s = "fix", fr = { "Plus de repère toutes les secondes dans une zone de farm.", "Dans la zone, le point du guide suit tes pas : WL Helper redemandait un repère à Naowh Forever à chaque mouvement (« Waypoint for Unseen Servant » en boucle dans le chat) et le GPS le suivait comme un repère posé par toi. Le repère reste maintenant en place tant que tu restes à moins de 60 m, et le GPS ne le prend plus pour le tien." }, en = { "No more waypoint every second in a farm area", "The guide's map pin stays put while its spot moves less than 60 yards, and a pin placed through Naowh Forever is no longer followed as a \"Map pin\"." } },
   } },
 }

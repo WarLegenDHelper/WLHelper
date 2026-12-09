@@ -46,6 +46,10 @@ end)
 Route({ "bis", "meilleur", "best" }, function(rest)
     if WP.Best then Run(WP.Best.Show, rest) end
 end)
+-- raid prep: consumables and enchants for your spec (Writs/RaidPrep.lua)
+Route({ "raid", "prepa", "prépa", "conso", "consos", "consommables", "consumables", "prep" }, function()
+    if WP.RaidPrep then Run(WP.RaidPrep.Toggle) end
+end)
 -- the reputations guide: its page of the WL Helper window (Writs/Reps.lua)
 Route({ "rep", "reps", "reputation", "reputations", "réputation", "réputations" }, function()
     if WP.ShowReps then Run(WP.ShowReps) end

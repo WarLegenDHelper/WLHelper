@@ -1,0 +1,712 @@
+-- Writs/RaidPrep.lua: "Prépa raid" ("/wlh raid"). For your class and spec, the consumables and the
+-- enchants Wowhead's WoW Forever guides recommend (Writs/RaidPrepData.lua, one entry per spec), with
+-- what you already have (bags and bank), the price of each from the addon's own auction house scan
+-- (WP.Price: the scan, then Auctionator, then TSM), the cheaper choices of each line, and one button
+-- that opens the buy page of every missing item in turn (WP.Scan.BuyQueue: the player still clicks
+-- the game's own Buy button each time). Enchants are read on the gear you wear.
+local ADDON, root = ...
+local ns = root.Writs
+local WP = ns.WP
+local L = ns.L
+
+local RP = WP.RaidPrep or {}
+WP.RaidPrep = RP
+RP.DATA = RP.DATA or {}
+
+ns.AddEnglish({
+    ["Prépa raid"] = "Raid prep",
+    ["Prépa raid (%s)"] = "Raid prep (%s)",
+    ["Consommables"] = "Consumables",
+    ["Enchantements"] = "Enchants",
+    ["Flacon"] = "Flask", ["Élixir"] = "Elixir", ["Nourriture"] = "Food", ["Arme"] = "Weapon",
+    ["Parchemin"] = "Scroll", ["Potion"] = "Potion", ["Rune"] = "Rune", ["Protection"] = "Protection",
+    ["Explosif"] = "Explosive", ["Autre"] = "Other",
+    ["Scanner les prix"] = "Scan prices",
+    ["Arrêter le scan"] = "Stop the scan",
+    ["Tout acheter"] = "Buy all",
+    ["Acheter"] = "Buy",
+    ["Ouvre l'hôtel des ventes d'abord."] = "Open the auction house first.",
+    ["Rien à acheter : tu as tout."] = "Nothing to buy: you have everything.",
+    ["Il manque %d objets · %s à l'HV"] = "%d items missing · %s at the AH",
+    ["Tout est prêt"] = "All set",
+    ["%d/%d enchantements faits"] = "%d/%d enchants done",
+    ["Fait"] = "Done",
+    ["Manquant"] = "Missing",
+    ["Autre enchantement"] = "Other enchant",
+    ["Enchanté"] = "Enchanted",
+    ["Rien d'équipé"] = "Nothing worn",
+    ["pas en vente"] = "not for sale",
+    ["prix inconnu"] = "price unknown",
+    ["le moins cher"] = "the cheapest",
+    ["conseillé"] = "recommended",
+    ["optionnel"] = "optional",
+    ["%d choix"] = "%d choices",
+    ["Clic : choisir celui-ci"] = "Click: pick this one",
+    ["Clic gauche : +1 · clic droit : -1"] = "Left-click: +1 · right-click: -1",
+    ["Quantité pour un raid"] = "Amount for one raid",
+    ["Ta spé :"] = "Your spec:",
+    ["Source : guides « Enchants & Consumables » de Wowhead (WoW Forever), %s. Prix : scan de l'HV de WL Helper, sinon Auctionator ou TSM."] =
+        "Source: Wowhead's \"Enchants & Consumables\" guides (WoW Forever), %s. Prices: WL Helper's AH scan, else Auctionator or TSM.",
+    ["Pas encore de guide pour cette spé."] = "No guide for this spec yet.",
+    ["Tu en as %d (sacs et banque), il en faut %d."] = "You have %d (bags and bank), %d needed.",
+    ["Prix : %s (%s)"] = "Price: %s (%s)",
+    ["Demande à un enchanteur ; requis : %s"] = "Ask an enchanter; requires: %s",
+    ["Requis : %s"] = "Requires: %s",
+    ["Maj-clic : le lien dans la discussion"] = "Shift-click: link it in chat",
+    ["L'achat s'ouvre objet par objet : clique sur Acheter dans la fenêtre du jeu à chaque fois."] =
+        "Buying opens item by item: click Buy in the game's window each time.",
+    ["Farouche (tank)"] = "Feral (tank)",
+    ["Raid :"] = "Raid:",
+    ["Aucun raid précis"] = "No raid in particular",
+    ["+%d autres choix"] = "+%d other choices",
+    ["Autres choix du guide :"] = "The guide's other choices:",
+})
+
+local S, C = ns.S, ns.S and ns.S.C
+local INSET, ICON, ROW_H, ALT_H = 16, 22, 40, 34
+
+-- the kinds of consumable, in the window's order, with their default amount for one raid
+RP.KINDS = {
+    { "flask", "Flacon", 1 }, { "elixir", "Élixir", 2 }, { "food", "Nourriture", 2 }, { "weapon", "Arme", 2 },
+    { "scroll", "Parchemin", 2 }, { "potion", "Potion", 4 }, { "rune", "Rune", 4 }, { "prot", "Protection", 2 },
+    { "explosive", "Explosif", 5 }, { "other", "Autre", 1 },
+}
+local KIND = {}
+for i, k in ipairs(RP.KINDS) do KIND[k[1]] = { order = i, label = k[2], qty = k[3] } end
+
+-- the inventory slots an enchant goes on (GetInventoryItemLink)
+RP.SLOTS = {
+    head = { 1, "Tête" }, neck = { 2, "Cou" }, shoulder = { 3, "Épaules" }, back = { 15, "Dos" }, chest = { 5, "Torse" },
+    wrist = { 9, "Poignets" }, hands = { 10, "Mains" }, legs = { 7, "Jambes" }, feet = { 8, "Pieds" },
+    ["2h"] = { 16, "Deux mains" }, mh = { 16, "Main droite" }, oh = { 17, "Main gauche" }, shield = { 17, "Bouclier" },
+    ranged = { 18, "À distance" },
+}
+local SLOT_ORDER = { "2h", "mh", "oh", "shield", "ranged", "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "legs", "feet" }
+
+-- ---------------------------------------------------------------- helpers
+local function Plain(v)
+    if root.IsSecret and root.IsSecret(v) then return nil end
+    return v
+end
+local function safe(f, ...)
+    if type(f) ~= "function" then return nil end
+    local r = { pcall(f, ...) }
+    if not r[1] then return nil end
+    return unpack(r, 2)
+end
+local function Class()
+    local _, c = safe(UnitClass, "player")
+    return Plain(c)
+end
+local function CharDB()
+    WLWritsCharDB = WLWritsCharDB or {}
+    WLWritsCharDB.raidPrep = WLWritsCharDB.raidPrep or {}
+    local d = WLWritsCharDB.raidPrep
+    d.qty = d.qty or {}; d.pick = d.pick or {}
+    return d
+end
+
+-- English effect text (Wowhead's) said in French: the words that come back in the guides
+local FX_FR = {
+    { "Absorbs fire damage", "absorbe les dégâts de Feu" }, { "Deep Breath", "Souffle profond" },
+    { "%+2%% hit, crit, haste or less dodge/parry there", "+2 %% toucher, critique, hâte ou moins d'esquive/parade là-bas" },
+    { "Engineering", "Ingénierie" }, { "Undead", "Morts-vivants" }, { "Elementals", "Élémentaires" },
+    { "if no priest in the raid", "s'il n'y a pas de prêtre dans le raid" }, { "Pick the cheapest", "Le moins cher" },
+    { "Spell Power", "puissance des sorts" }, { "Spell Damage", "dégâts des sorts" }, { "Healing Power", "puissance des soins" },
+    { "Healing", "soins" }, { "Critical Strike Chance", "chances de coup critique" }, { "Critical Strike", "coup critique" },
+    { "Hit Chance", "chances de toucher" }, { "Attack Power", "puissance d'attaque" }, { "Strength", "Force" },
+    { "Agility", "Agilité" }, { "Stamina", "Endurance" }, { "Intellect", "Intelligence" }, { "Spirit", "Esprit" },
+    { "Armor", "armure" }, { "Defense", "défense" }, { "Movement Speed", "vitesse de déplacement" }, { "movespeed", "vitesse" },
+    { "Mana", "mana" }, { "Health", "points de vie" }, { "HP", "PV" }, { "MP5", "mana toutes les 5 s" },
+    { "Frost", "Givre" }, { "Fire", "Feu" }, { "Shadow", "Ombre" }, { "Arcane", "Arcanes" }, { "Nature", "Nature" },
+    { "Holy", "Sacré" }, { "Haste", "hâte" }, { "Dodge", "esquive" }, { "Parry", "parade" }, { "Block", "blocage" },
+    { "Resistance", "résistance" }, { "Threat", "menace" }, { "Weapon Damage", "dégâts de l'arme" }, { "Damage", "dégâts" },
+    { " sec", " s" }, { " for ", " pendant " }, { " to ", " à " }, { " and ", " et " }, { " or ", " ou " },
+}
+function RP.Effect(text)
+    if type(text) ~= "string" or text == "" then return "" end
+    local fr = (root.lang == "fr") or (GetLocale and GetLocale() == "frFR" and root.lang ~= "en")
+    if not fr then return text end
+    for _, p in ipairs(FX_FR) do text = text:gsub(p[1], p[2]) end
+    return text
+end
+
+local function ItemName(id)
+    local n = WP.ItemName and WP.ItemName(id)
+    if n then return n end
+    local name = safe(GetItemInfo, id)
+    if not name and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    return Plain(name)
+end
+local function SpellName(id)
+    if C_Spell and C_Spell.GetSpellName then
+        local n = safe(C_Spell.GetSpellName, id)
+        if n then return Plain(n) end
+    end
+    return Plain((safe(GetSpellInfo, id)))
+end
+-- bags and bank
+function RP.Have(id)
+    local f = (C_Item and C_Item.GetItemCount) or GetItemCount
+    local n = safe(f, id, true)
+    return tonumber(Plain(n)) or 0
+end
+-- price of one: copper, source label, quantity listed (own scan only); "absent" when the scan saw none
+function RP.Price(id)
+    if not WP.Price then return nil end
+    local p, src, _, q = WP.Price(id)
+    if src == "Absent" then return nil, "absent", 0 end
+    return p, src, q
+end
+
+-- what one raid adds to every spec's list (RP.SetRaid): Onyxia's Deep Breath is fire; the Forever
+-- "Natural" flasks give their extra (hit, crit, haste...) only in Mount Hyjal, Hyjal Summit and the
+-- Barrow Deeps (their tooltips on Wowhead, read 2026-12-09)
+RP.RAIDS = {
+    { "none", "Aucun raid précis" },
+    { "ony", "Onyxia", { { k = "prot", items = { 13457 }, qty = 2, fx = "Absorbs fire damage", note = "Onyxia: Deep Breath" } } },
+    { "hyjal", "Hyjal / Barrow Deeps", { { k = "flask", items = { 274273, 274274, 274275, 274276 }, opt = true,
+        fx = "+30 Stamina; +2% hit, crit, haste or less dodge/parry there", note = "Hyjal, Barrow Deeps" } } },
+}
+function RP.Raid()
+    local r = CharDB().raid
+    for _, x in ipairs(RP.RAIDS) do if x[1] == r then return x end end
+    return RP.RAIDS[1]
+end
+function RP.SetRaid(key) CharDB().raid = key end
+
+-- ---------------------------------------------------------------- spec
+-- data key of a spec: "MAGE/frost"; druids have a feral tank entry of their own
+local function OurSpecKey()
+    local W = WP.Weights
+    local s = W and W.Spec and safe(W.Spec)
+    return type(s) == "table" and s[1] or nil
+end
+function RP.SpecList(class)
+    class = class or Class()
+    local W = WP.Weights
+    local list = {}
+    for _, s in ipairs((W and W.SPECS and W.SPECS[class]) or {}) do
+        local key = class .. "/" .. s[1]
+        if RP.DATA[key] then list[#list + 1] = { key, W.SpecName and W.SpecName(s) or s[3] } end
+        if class == "DRUID" and s[1] == "feral" and RP.DATA["DRUID/feraltank"] then
+            list[#list + 1] = { "DRUID/feraltank", L("Farouche (tank)") }
+        end
+    end
+    return list
+end
+function RP.SpecKey()
+    local class = Class()
+    if not class then return nil end
+    local pick = CharDB().spec
+    if pick and RP.DATA[pick] and pick:find("^" .. class .. "/") then return pick end
+    local own = OurSpecKey()
+    if own and RP.DATA[class .. "/" .. own] then return class .. "/" .. own end
+    local list = RP.SpecList(class)
+    return list[1] and list[1][1] or nil
+end
+function RP.SetSpec(key) CharDB().spec = key end
+
+-- ---------------------------------------------------------------- consumables
+local function GroupKey(spec, g, i) return spec .. "#" .. (g.k or "other") .. "#" .. i end
+function RP.Qty(gkey, g)
+    local q = CharDB().qty[gkey]
+    if q then return q end
+    if g.qty then return g.qty end
+    if g.opt then return 0 end
+    return (KIND[g.k] or KIND.other).qty
+end
+function RP.SetQty(gkey, q) CharDB().qty[gkey] = math.max(0, math.min(99, q)) end
+
+-- the item a line buys: the player's pick, else the guide's first, or the cheapest when the guide
+-- says "pick the cheapest" (g.any)
+local function Pick(gkey, g)
+    local p = CharDB().pick[gkey]
+    if p then for _, id in ipairs(g.items) do if id == p then return id, true end end end
+    if g.any and #g.items > 1 then
+        local best, bestP
+        for _, id in ipairs(g.items) do
+            local pr = RP.Price(id)
+            if pr and (not bestP or pr < bestP) then best, bestP = id, pr end
+        end
+        if best then return best, false end
+    end
+    return g.items[1], false
+end
+
+-- Lines of the spec: { key, g, kind, pick, alts = { ids }, qty, have, need, price, src, listed, cost }
+function RP.Lines(spec)
+    local d = RP.DATA[spec or ""]
+    local out = {}
+    if not d then return out end
+    local groups = {}
+    for i, g in ipairs(d.cons or {}) do groups[#groups + 1] = { g, GroupKey(spec, g, i) } end
+    local raid = RP.Raid()
+    for i, g in ipairs(raid[3] or {}) do groups[#groups + 1] = { g, "raid#" .. raid[1] .. "#" .. i } end
+    for i, pair in ipairs(groups) do
+        local g, key = pair[1], pair[2]
+        local id = Pick(key, g)
+        local qty = RP.Qty(key, g)
+        -- what you hold of any item of the line counts (one food for another)
+        local have = 0
+        for _, it in ipairs(g.items) do have = have + RP.Have(it) end
+        local price, src, listed = RP.Price(id)
+        local need = math.max(0, qty - have)
+        out[#out + 1] = { key = key, g = g, kind = g.k or "other", pick = id, qty = qty, have = have, need = need,
+            price = price, src = src, listed = listed, cost = price and price * need or nil, order = i }
+    end
+    table.sort(out, function(a, b)
+        local ka, kb = (KIND[a.kind] or KIND.other).order, (KIND[b.kind] or KIND.other).order
+        if ka ~= kb then return ka < kb end
+        return a.order < b.order
+    end)
+    return out
+end
+
+function RP.Totals(lines)
+    local missing, cost, unknown = 0, 0, 0
+    for _, l in ipairs(lines) do
+        if l.need > 0 then
+            missing = missing + l.need
+            if l.cost then cost = cost + l.cost else unknown = unknown + 1 end
+        end
+    end
+    return missing, cost, unknown
+end
+
+-- every item of the spec's lines (for the scan)
+function RP.ScanIDs(spec)
+    local ids, seen = {}, {}
+    for _, l in ipairs(RP.Lines(spec)) do
+        for _, id in ipairs(l.g.items) do if not seen[id] then seen[id] = true; ids[#ids + 1] = id end end
+    end
+    return ids
+end
+
+-- the buy queue: the missing lines that can be bought
+function RP.BuyList(spec)
+    local list = {}
+    for _, l in ipairs(RP.Lines(spec)) do
+        if l.need > 0 and l.src ~= "absent" then list[#list + 1] = { id = l.pick, qty = l.need } end
+    end
+    return list
+end
+
+-- ---------------------------------------------------------------- enchants
+local function Equipped(slot)
+    local link = Plain(safe(GetInventoryItemLink, "player", slot))
+    if type(link) ~= "string" then return nil end
+    local id, ench = link:match("item:(%d+):(%-?%d*)")
+    return tonumber(id), tonumber(ench) or 0
+end
+local function IsTwoHand(itemID)
+    local GetInfo = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local _, _, _, loc = safe(GetInfo, itemID)
+    return loc == "INVTYPE_2HWEAPON"
+end
+local function IsShield(itemID)
+    local GetInfo = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    local _, _, _, loc = safe(GetInfo, itemID)
+    return loc == "INVTYPE_SHIELD"
+end
+
+-- Rows: { slot, label, e (the entry), state = "done" | "other" | "missing" | "empty" }
+function RP.Enchants(spec)
+    local d = RP.DATA[spec or ""]
+    local rows = {}
+    if not d then return rows end
+    local mh = Equipped(16)
+    local twoHand = mh and IsTwoHand(mh)
+    local oh = Equipped(17)
+    local bySlot = {}
+    for _, e in ipairs(d.ench or {}) do
+        bySlot[e.slot] = bySlot[e.slot] or {}
+        table.insert(bySlot[e.slot], e)
+    end
+    -- a two-hander takes one-hand enchants too (Crusader): the 2H picks first, then those
+    if twoHand and bySlot.mh then
+        local both = {}
+        for _, e in ipairs(bySlot["2h"] or {}) do both[#both + 1] = e end
+        for _, e in ipairs(bySlot.mh) do both[#both + 1] = e end
+        bySlot["2h"], bySlot.mh = both, nil
+    end
+    for _, slot in ipairs(SLOT_ORDER) do
+        local list = bySlot[slot]
+        local skip = (slot == "2h" and mh and not twoHand)
+            or ((slot == "oh" or slot == "shield") and (twoHand or (oh and ((slot == "oh") == IsShield(oh)) and bySlot[slot == "oh" and "shield" or "oh"])))
+        if list and not skip then
+            local s = RP.SLOTS[slot]
+            local id, ench = Equipped(s[1])
+            local state
+            if not id then state = "empty"
+            elseif ench == 0 then state = "missing"
+            else
+                state = "other"
+                for _, e in ipairs(list) do
+                    for _, want in ipairs(e.ids or {}) do if want == ench then state = "done" end end
+                end
+                -- no enchant number known for this one: an enchant is there, we cannot say which
+                if state == "other" then
+                    local known = false
+                    for _, e in ipairs(list) do if e.ids and #e.ids > 0 then known = true end end
+                    if not known then state = "enchanted" end
+                end
+            end
+            rows[#rows + 1] = { slot = slot, label = L(s[2]), list = list, state = state }
+        end
+    end
+    return rows
+end
+
+function RP.EnchantName(e)
+    if e.item then local n = ItemName(e.item); if n then return n end end
+    if e.spell then local n = SpellName(e.spell); if n then return n end end
+    return e.name or "?"
+end
+
+-- ---------------------------------------------------------------- window
+local win
+local open = {}           -- [line key] = true: its other choices shown
+local pools = {}
+local function Take(kind, maker, parent)
+    local p = pools[kind] or {}
+    pools[kind] = p
+    p.n = (p.n or 0) + 1
+    local f = p[p.n]
+    if not f then f = maker(parent); p[p.n] = f end
+    f:Show()
+    return f
+end
+local function Hex(c) return string.format("%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255) end
+local function Colored(text, c) return "|cff" .. Hex(c) .. text .. "|r" end
+
+local function ItemTip(self, id, lines)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    if not (id and pcall(GameTooltip.SetItemByID, GameTooltip, id)) then GameTooltip:SetText(tostring(id or "")) end
+    for _, l in ipairs(lines or {}) do GameTooltip:AddLine(l, C.hint[1], C.hint[2], C.hint[3], true) end
+    GameTooltip:Show()
+end
+
+local function PriceText(id)
+    local p, src = RP.Price(id)
+    if src == "absent" then return Colored(L("pas en vente"), C.faint), nil end
+    if not p then return Colored(L("prix inconnu"), C.faint), nil end
+    return S.Money(p), src
+end
+
+local function MakeLine(parent)
+    local r = CreateFrame("Button", nil, parent)
+    r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    r.bg = S.Solid(r, "BACKGROUND", C.cardFill); r.bg:SetAllPoints()
+    r.hl = S.Solid(r, "BORDER", C.hoverFill); r.hl:SetAllPoints(); r.hl:Hide()
+    r.kind = S.Text(r, S.F.meta, C.muted); r.kind:SetJustifyH("LEFT"); r.kind:SetWordWrap(false)
+    r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(ICON, ICON)
+    r.name = S.Text(r, S.F.label, C.fg); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
+    r.fx = S.Text(r, S.F.meta, C.muted); r.fx:SetJustifyH("LEFT"); r.fx:SetWordWrap(false)
+    r.count = CreateFrame("Button", nil, r)
+    r.count:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    r.count.text = S.Text(r.count, S.F.label, C.fg); r.count.text:SetAllPoints(); r.count.text:SetJustifyH("CENTER")
+    r.count:SetScript("OnClick", function(_, btn)
+        if not r.line then return end
+        RP.SetQty(r.line.key, r.line.qty + (btn == "RightButton" and -1 or 1))
+        RP.Fill()
+    end)
+    r.count:SetScript("OnEnter", function(self)
+        if not r.line then return end
+        S.Tip(self, { L("Quantité pour un raid"), string.format(L("Tu en as %d (sacs et banque), il en faut %d."), r.line.have, r.line.qty),
+            L("Clic gauche : +1 · clic droit : -1") })
+    end)
+    r.count:SetScript("OnLeave", S.HideTip)
+    r.price = S.Text(r, S.F.label, C.text); r.price:SetJustifyH("RIGHT"); r.price:SetWordWrap(false)
+    r.more = CreateFrame("Button", nil, r)
+    r.more.text = S.Text(r.more, S.F.meta, C.muted); r.more.text:SetPoint("RIGHT"); r.more.text:SetJustifyH("RIGHT")
+    r.more:SetScript("OnClick", function() if r.line then open[r.line.key] = not open[r.line.key] or nil; RP.Fill() end end)
+    r.buy = S.Button(r, L("Acheter"), 72, 22, "secondary", function()
+        if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
+        if r.itemID and WP.Scan then WP.Scan.OpenToBuy(r.itemID, math.max(1, r.buyQty or 1)) end
+    end)
+    r:SetScript("OnEnter", function(self)
+        self.hl:Show()
+        local lines = {}
+        local p, src = RP.Price(self.itemID)
+        if p then lines[#lines + 1] = string.format(L("Prix : %s (%s)"), S.Money(p), src or "?") end
+        if self.alt then lines[#lines + 1] = L("Clic : choisir celui-ci") end
+        lines[#lines + 1] = L("Maj-clic : le lien dans la discussion")
+        ItemTip(self, self.itemID, lines)
+    end)
+    r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+    r:SetScript("OnClick", function(self)
+        if self.itemID and IsModifiedClick and IsModifiedClick("CHATLINK") then
+            local _, link = safe(GetItemInfo, self.itemID)
+            if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+            return
+        end
+        if self.alt and self.line then CharDB().pick[self.line.key] = self.itemID; RP.Fill() end
+    end)
+    return r
+end
+
+local function PaintLine(r, W, line, id, alt)
+    r.line, r.itemID, r.alt = line, id, alt
+    r:SetSize(W, alt and ALT_H or ROW_H)
+    r.bg:SetShown(not alt)
+    local x = 8
+    local k = KIND[line.kind] or KIND.other
+    r.kind:SetShown(not alt); r.kind:SetText(L(k.label)); r.kind:ClearAllPoints(); r.kind:SetPoint("LEFT", 8, 0); r.kind:SetWidth(80)
+    x = x + 84
+    r.icon:ClearAllPoints(); r.icon:SetPoint("LEFT", x, 0)
+    S.Painted(r.icon, S.ItemIcon(id)); r.icon:SetAlpha(alt and 0.8 or 1)
+    x = x + ICON + 8
+    -- right side: buy, price, count, choices
+    local right = 8
+    r.buy:ClearAllPoints(); r.buy:SetPoint("RIGHT", -right, 0)
+    r.buyQty = alt and math.max(1, line.need) or line.need
+    local _, src = RP.Price(id)
+    r.buy:SetShown((alt or line.need > 0) and src ~= "absent")
+    right = right + 72 + 10
+    local ptxt = PriceText(id)
+    r.price:SetText(ptxt); r.price:SetWidth(96); r.price:ClearAllPoints(); r.price:SetPoint("RIGHT", -right, 0)
+    right = right + 96 + 10
+    if alt then r.count:Hide()
+    else
+        local c = line.need > 0 and C.warn or C.ok
+        if line.qty == 0 then c = C.faint end
+        r.count.text:SetText(Colored(string.format("%d/%d", math.min(line.have, line.qty), line.qty), c))
+        r.count:SetSize(56, 22); r.count:ClearAllPoints(); r.count:SetPoint("RIGHT", -right, 0); r.count:Show()
+    end
+    right = right + 56 + 10
+    if not alt and #line.g.items > 1 then
+        r.more.text:SetText(string.format(L("%d choix"), #line.g.items) .. (open[line.key] and " ▾" or " ›"))
+        local mw = math.ceil(root.TextWidth and root.TextWidth(r.more.text) or 52) + 4
+        r.more:SetSize(mw, 20); r.more:ClearAllPoints(); r.more:SetPoint("RIGHT", -right, 0); r.more:Show()
+        right = right + mw + 10
+    else r.more:Hide() end
+    local textW = math.max(60, W - x - right)
+    local qc = S.QualityColor(id) or C.fg
+    local name = ItemName(id) or ("#" .. id)
+    if alt and id == line.pick then name = "✓ " .. name end
+    r.name:SetText(name); r.name:SetTextColor(qc[1], qc[2], qc[3])
+    r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", x, alt and -4 or -5)
+    local fx = RP.Effect(line.g.fx or "")
+    local tags = {}
+    if not alt then
+        if line.g.note then tags[#tags + 1] = RP.Effect(line.g.note) end
+        if line.g.any and #line.g.items > 1 then tags[#tags + 1] = L("le moins cher") end
+        if line.g.opt then tags[#tags + 1] = L("optionnel") end
+    elseif id == line.g.items[1] and not line.g.any then tags[#tags + 1] = L("conseillé") end
+    local sub = fx
+    if #tags > 0 then sub = (sub ~= "" and (sub .. "  ·  ") or "") .. Colored(table.concat(tags, " · "), C.gold) end
+    r.fx:SetText(sub); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, alt and -18 or -21)
+end
+
+local function MakeEnchant(parent)
+    local r = CreateFrame("Button", nil, parent)
+    r.bg = S.Solid(r, "BACKGROUND", C.cardFill); r.bg:SetAllPoints()
+    r.hl = S.Solid(r, "BORDER", C.hoverFill); r.hl:SetAllPoints(); r.hl:Hide()
+    r.slot = S.Text(r, S.F.meta, C.muted); r.slot:SetJustifyH("LEFT"); r.slot:SetWordWrap(false)
+    r.name = S.Text(r, S.F.label, C.fg); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
+    r.fx = S.Text(r, S.F.meta, C.muted); r.fx:SetJustifyH("LEFT"); r.fx:SetWordWrap(false)
+    r.state = S.Text(r, S.F.label, C.ok); r.state:SetJustifyH("RIGHT"); r.state:SetWordWrap(false)
+    r:SetScript("OnEnter", function(self)
+        self.hl:Show()
+        local e = self.e
+        if not e then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local ok = false
+        if e.item then ok = pcall(GameTooltip.SetItemByID, GameTooltip, e.item) end
+        if not ok and e.spell and GameTooltip.SetSpellByID then ok = pcall(GameTooltip.SetSpellByID, GameTooltip, e.spell) end
+        if not ok then GameTooltip:SetText(RP.EnchantName(e)) end
+        if e.req then GameTooltip:AddLine(string.format(L("Demande à un enchanteur ; requis : %s"), RP.Effect(e.req)), C.hint[1], C.hint[2], C.hint[3], true) end
+        if self.alts and #self.alts > 1 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L("Autres choix du guide :"), C.muted[1], C.muted[2], C.muted[3])
+            for i = 2, #self.alts do GameTooltip:AddLine("· " .. RP.EnchantName(self.alts[i]), C.fg[1], C.fg[2], C.fg[3]) end
+        end
+        GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+    return r
+end
+
+local STATE = {
+    done = { "Fait", "ok" }, enchanted = { "Enchanté", "ok" }, other = { "Autre enchantement", "gold" },
+    missing = { "Manquant", "warn" }, empty = { "Rien d'équipé", "faint" },
+}
+local function PaintEnchant(r, W, row)
+    local e = row.list[1]
+    r.e = e
+    r:SetSize(W, ROW_H)
+    r.slot:SetText(row.label); r.slot:ClearAllPoints(); r.slot:SetPoint("LEFT", 8, 0); r.slot:SetWidth(88)
+    local st = STATE[row.state] or STATE.missing
+    r.state:SetText(L(st[1])); local c = C[st[2]] or C.fg; r.state:SetTextColor(c[1], c[2], c[3])
+    r.state:SetWidth(140); r.state:ClearAllPoints(); r.state:SetPoint("RIGHT", -10, 0)
+    local x, textW = 100, math.max(60, W - 100 - 160)
+    -- the guide's pick; its alternatives in the tooltip
+    local name = RP.EnchantName(e)
+    if #row.list > 1 then name = name .. Colored("  " .. string.format(L("+%d autres choix"), #row.list - 1), C.muted) end
+    r.alts = row.list
+    r.name:SetText(name); r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", x, -5)
+    local fx = RP.Effect(e.fx or "")
+    if e.req then fx = (fx ~= "" and (fx .. "  ·  ") or "") .. string.format(L("Requis : %s"), RP.Effect(e.req)) end
+    r.fx:SetText(fx); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, -21)
+end
+
+local function Header(child, text, count, y, W)
+    local hd = Take("heads", function(p) return S.SectionHeader(p, "", 0, nil, nil, true) end, child)
+    hd:Set(text, count)
+    hd:ClearAllPoints(); hd:SetPoint("TOPLEFT", 0, -y); hd:SetWidth(W)
+    return y + 32 + 4
+end
+
+function RP.Fill()
+    if not (win and win:IsShown()) then return end
+    for _, p in pairs(pools) do for i = 1, #p do p[i]:Hide() end; p.n = 0 end
+    local spec = RP.SpecKey()
+    local d = spec and RP.DATA[spec]
+    local W = math.floor((win:GetWidth() or 820) - 2 * INSET - 8)
+    local child = win.list.child
+    child:SetWidth(W)
+    local y = 0
+    local lines = d and RP.Lines(spec) or {}
+    local missing, cost, unknown = RP.Totals(lines)
+    if missing > 0 then
+        win.count:SetText(string.format(L("Il manque %d objets · %s à l'HV"), missing, S.Money(cost) .. (unknown > 0 and " +?" or "")))
+    else
+        win.count:SetText(L("Tout est prêt"))
+    end
+    local ench = d and RP.Enchants(spec) or {}
+    local done = 0
+    for _, e in ipairs(ench) do if e.state == "done" or e.state == "enchanted" then done = done + 1 end end
+    win.countSub:SetText(#ench > 0 and string.format(L("%d/%d enchantements faits"), done, #ench) or "")
+    if d then
+        y = Header(child, L("Consommables"), #lines, y, W)
+        for _, l in ipairs(lines) do
+            local r = Take("lines", MakeLine, child)
+            PaintLine(r, W, l, l.pick, false)
+            r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+            y = y + ROW_H + 2
+            if open[l.key] then
+                for _, id in ipairs(l.g.items) do
+                    local ar = Take("lines", MakeLine, child)
+                    PaintLine(ar, W, l, id, true)
+                    ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
+                    y = y + ALT_H + 2
+                end
+            end
+        end
+        y = y + 12
+        if #ench > 0 then
+            y = Header(child, L("Enchantements"), #ench, y, W)
+            for _, e in ipairs(ench) do
+                local r = Take("ench", MakeEnchant, child)
+                PaintEnchant(r, W, e)
+                r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+                y = y + ROW_H + 2
+            end
+        end
+    end
+    win.empty:SetShown(not d)
+    local date = d and d.date or ""
+    win.introText = string.format(L("Source : guides « Enchants & Consumables » de Wowhead (WoW Forever), %s. Prix : scan de l'HV de WL Helper, sinon Auctionator ou TSM."), date)
+        .. "\n" .. L("L'achat s'ouvre objet par objet : clique sur Acheter dans la fenêtre du jeu à chaque fois.")
+    win.listH = y
+    -- buttons
+    local ahOpen = WP.AuctionHouseOpen and WP.AuctionHouseOpen()
+    local busy = WP.Scan and WP.Scan.Busy and WP.Scan.Busy()
+    win.scan:SetText(busy and L("Arrêter le scan") or L("Scanner les prix"))
+    win.scan:SetEnabled(ahOpen and true or false)
+    win.buyAll:SetEnabled(ahOpen and missing > 0 and true or false)
+    win.Layout()
+end
+
+local function SpecOptions()
+    local opts = {}
+    for _, s in ipairs(RP.SpecList()) do opts[#opts + 1] = { s[1], s[2] } end
+    return opts
+end
+
+local function Build()
+    local w0 = (root.WinSize and root.WinSize("workspace")) or 900
+    win = S.Window("WLHelperRaidPrep", w0, 640, L("Prépa raid"), nil, WLWritsDB, "raidPrepPos", { header = S.HEADER_H, minH = 360, size = "workspace" })
+    win.OnResize = function() RP.Fill() end
+    local top = win:ContentTop()
+    win.count = S.Text(win, S.F.title, C.fg); win.count:SetJustifyH("LEFT")
+    win.countSub = S.Text(win, S.F.label, C.muted); win.countSub:SetJustifyH("LEFT")
+    win.specLabel = S.Text(win, S.F.label, C.muted); win.specLabel:SetText(L("Ta spé :"))
+    win.spec = S.Dropdown(win, SpecOptions(), function() return RP.SpecKey() end, function(v) RP.SetSpec(v); RP.Fill() end, 200)
+    win.raidLabel = S.Text(win, S.F.label, C.muted); win.raidLabel:SetText(L("Raid :"))
+    local raids = {}
+    for _, x in ipairs(RP.RAIDS) do raids[#raids + 1] = { x[1], L(x[2]) } end
+    win.raid = S.Dropdown(win, raids, function() return RP.Raid()[1] end, function(v) RP.SetRaid(v); RP.Fill() end, 200)
+    win.scan = S.Button(win, L("Scanner les prix"), 150, 28, "secondary", function()
+        if not WP.Scan then return end
+        if WP.Scan.Busy() then WP.Scan.Stop() else WP.Scan.Start(RP.ScanIDs(RP.SpecKey())) end
+        RP.Fill()
+    end)
+    win.scan:SetDisabledReason(L("Ouvre l'hôtel des ventes d'abord."))
+    win.buyAll = S.Button(win, L("Tout acheter"), 130, 28, "primary", function()
+        local list = RP.BuyList(RP.SpecKey())
+        if #list == 0 then WP.Print(L("Rien à acheter : tu as tout.")); return end
+        if WP.Scan then WP.Scan.BuyQueue(list) end
+    end)
+    win.buyAll:SetDisabledReason(L("Ouvre l'hôtel des ventes d'abord."))
+    win.intro = S.Text(win, S.F.meta, C.muted); win.intro:SetJustifyH("LEFT"); win.intro:SetJustifyV("TOP")
+    win.list = S.ScrollArea(win)
+    win.empty = S.EmptyState(win, "bag", L("Pas encore de guide pour cette spé."), "")
+    function win.Layout()
+        local W = math.floor((win:GetWidth() or 820) - 2 * INSET)
+        local y = top + 14
+        win.count:ClearAllPoints(); win.count:SetPoint("TOPLEFT", INSET, -y)
+        win.buyAll:ClearAllPoints(); win.buyAll:SetPoint("TOPRIGHT", -INSET, -(y - 2))
+        win.scan:ClearAllPoints(); win.scan:SetPoint("RIGHT", win.buyAll, "LEFT", -8, 0)
+        y = y + S.F.title + 4
+        win.countSub:ClearAllPoints(); win.countSub:SetPoint("TOPLEFT", INSET, -y)
+        y = y + S.F.label + 12
+        win.specLabel:ClearAllPoints(); win.specLabel:SetPoint("TOPLEFT", INSET, -(y + 6))
+        win.spec:ClearAllPoints(); win.spec:SetPoint("TOPLEFT", INSET + (math.ceil(root.TextWidth and root.TextWidth(win.specLabel) or 60) + 8), -y)
+        win.raidLabel:ClearAllPoints(); win.raidLabel:SetPoint("LEFT", win.spec, "RIGHT", 20, 0)
+        win.raid:ClearAllPoints(); win.raid:SetPoint("LEFT", win.raidLabel, "RIGHT", 8, 0)
+        y = y + 28 + 10
+        win.intro:SetText(win.introText or "")
+        win.intro:ClearAllPoints(); win.intro:SetPoint("TOPLEFT", INSET, -y)
+        y = y + S.FitText(win.intro, 0, W, win) + 8
+        win.list:ClearAllPoints()
+        win.list:SetPoint("TOPLEFT", INSET, -y); win.list:SetPoint("BOTTOMRIGHT", -INSET + 8, 12)
+        win.list:SetContentHeight(win.listH or 0)
+        win.empty:ClearAllPoints(); win.empty:SetPoint("TOP", win.list, "TOP", 0, -24)
+        if win.empty.Fit then win.empty:Fit() end
+    end
+    win:SetScript("OnShow", function() RP.Fill() end)
+    win:Hide()
+end
+
+function RP.Toggle(show)
+    if not win then Build() end
+    if win:IsShown() and not show then win:Hide(); return end
+    win:Show(); win:Raise()
+    RP.Fill()
+end
+function RP.Shown() return win and win:IsShown() or false end
+function RP._Win() return win end   -- test access
+
+-- redraws: scan progress, purchases, bags, gear, the auction house opening or closing
+do
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "GET_ITEM_INFO_RECEIVED" }) do
+        pcall(ev.RegisterEvent, ev, e)
+    end
+    local queued = false
+    local function Soon()
+        if queued or not (win and win:IsShown()) then return end
+        queued = true
+        local function go() queued = false; RP.Fill() end
+        if C_Timer and C_Timer.After then C_Timer.After(0.3, go) else go() end
+    end
+    ev:SetScript("OnEvent", Soon)
+    RP._Soon = Soon
+    local prev = WP.OnScanProgress
+    WP.OnScanProgress = function(...)
+        if prev then prev(...) end
+        Soon()
+    end
+end

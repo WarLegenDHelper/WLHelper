@@ -19,6 +19,7 @@ Numéros fixes : `T-NN`. Le CHANGELOG cite le ticket quand il le ferme.
 
 | Ticket | Sujet | Version | Ce qu'il faut regarder |
 |---|---|---|---|
+| T-96 | Prépa raid : consommables et enchantements par spé (guides Wowhead Forever), prix, alternatives, achat à l'HV, Onyxia / Hyjal | beta.228 | « /wl raid » : la liste de ta spé est-elle juste ? Scanner puis Tout acheter ouvre-t-il chaque objet avec la bonne quantité ? Les enchantements portés sont-ils bien reconnus ? |
 | T-16 | Clic droit sur un portrait de boss = tué / pas tué | beta.71 | Le clic droit cible-t-il aussi le boss ? (ça ne devrait pas) |
 | T-17 | Morts de boss vues sur les barres de nom (Nekrum, Sezz'ziz, Bly) | beta.71 | Cochés tout seuls ? |
 | T-18 | Fenêtre « Quoi de neuf » après une mise à jour | beta.68 | S'ouvre-t-elle une fois après la prochaine mise à jour ? |
