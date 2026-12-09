@@ -44,6 +44,7 @@ ns.AddEnglish({
     ["Clic : choisir celui-ci"] = "Click: pick this one",
     ["Clic gauche : +1 · clic droit : -1"] = "Left-click: +1 · right-click: -1",
     ["Quantité pour un raid"] = "Amount for one raid",
+    ["Dure %d min ; compté pour un raid de %d min."] = "Lasts %d min; counted for a %d-min raid.",
     ["Ta spé :"] = "Your spec:",
     ["Source : guides « Enchants & Consumables » de Wowhead (WoW Forever), %s. Prix : scan de l'HV de WL Helper, sinon Auctionator ou TSM."] =
         "Source: Wowhead's \"Enchants & Consumables\" guides (WoW Forever), %s. Prices: WL Helper's AH scan, else Auctionator or TSM.",
@@ -168,11 +169,20 @@ end
 -- "Natural" flasks give their extra (hit, crit, haste...) only in Mount Hyjal, Hyjal Summit and the
 -- Barrow Deeps (their tooltips on Wowhead, read 2026-12-09)
 RP.RAIDS = {
-    { "none", "Aucun raid précis" },
-    { "ony", "Onyxia", { { k = "prot", items = { 13457 }, qty = 2, fx = "Absorbs fire damage", note = "Onyxia: Deep Breath" } } },
+    { "none", "Aucun raid précis", nil, 120 },
+    { "ony", "Onyxia", { { k = "prot", items = { 13457 }, qty = 2, fx = "Absorbs fire damage", note = "Onyxia: Deep Breath" } }, 30 },
     { "hyjal", "Hyjal / Barrow Deeps", { { k = "flask", items = { 274273, 274274, 274275, 274276 }, opt = true,
-        fx = "+30 Stamina; +2% hit, crit, haste or less dodge/parry there", note = "Hyjal, Barrow Deeps" } } },
+        fx = "+30 Stamina; +2% hit, crit, haste or less dodge/parry there", note = "Hyjal, Barrow Deeps" } }, 120 },
 }
+-- how long a buff lasts, in minutes, read on each item's Wowhead WoW Forever page (2026-12-09):
+-- Forever's new elixirs and Mongoose last 30 min, Greater Arcane 1 h, Well Fed food 15 min, the flask
+-- 2 h; Wizard Oil lasts 30 min but one bottle holds 5 charges
+RP.DUR = {
+    [13512] = 120, [13454] = 60, [13452] = 30, [250337] = 30, [250338] = 30, [250348] = 30, [250351] = 30,
+    [250341] = 30, [250335] = 30, [13933] = 15, [20750] = 150,
+}
+-- minutes of buff one raid needs (the raid's length: Onyxia ~30 min, a full raid ~2 h)
+function RP.RaidMinutes() return RP.Raid()[4] or 120 end
 function RP.Raid()
     local r = CharDB().raid
     for _, x in ipairs(RP.RAIDS) do if x[1] == r then return x end end
@@ -214,11 +224,14 @@ function RP.SetSpec(key) CharDB().spec = key end
 
 -- ---------------------------------------------------------------- consumables
 local function GroupKey(spec, g, i) return spec .. "#" .. (g.k or "other") .. "#" .. i end
-function RP.Qty(gkey, g)
+local TIMED = { flask = true, elixir = true, food = true, weapon = true }
+function RP.Qty(gkey, g, pick)
     local q = CharDB().qty[gkey]
     if q then return q end
     if g.qty then return g.qty end
     if g.opt then return 0 end
+    local dur = pick and RP.DUR[pick]
+    if dur and TIMED[g.k] then return math.max(1, math.ceil(RP.RaidMinutes() / dur)) end
     return (KIND[g.k] or KIND.other).qty
 end
 function RP.SetQty(gkey, q) CharDB().qty[gkey] = math.max(0, math.min(99, q)) end
@@ -251,7 +264,7 @@ function RP.Lines(spec)
     for i, pair in ipairs(groups) do
         local g, key = pair[1], pair[2]
         local id = Pick(key, g)
-        local qty = RP.Qty(key, g)
+        local qty = RP.Qty(key, g, id)
         -- what you hold of any item of the line counts (one food for another)
         local have = 0
         for _, it in ipairs(g.items) do have = have + RP.Have(it) end
@@ -486,8 +499,13 @@ local function MakeLine(parent)
     end)
     r.count:SetScript("OnEnter", function(self)
         if not r.line then return end
-        S.Tip(self, { L("Quantité pour un raid"), string.format(L("Tu en as %d (sacs et banque), il en faut %d."), r.line.have, r.line.qty),
-            L("Clic gauche : +1 · clic droit : -1") })
+        local t = { L("Quantité pour un raid"), string.format(L("Tu en as %d (sacs et banque), il en faut %d."), r.line.have, r.line.qty) }
+        local dur = RP.DUR[r.line.pick]
+        if dur and r.line.kind ~= "prot" then
+            t[#t + 1] = string.format(L("Dure %d min ; compté pour un raid de %d min."), dur, RP.RaidMinutes())
+        end
+        t[#t + 1] = L("Clic gauche : +1 · clic droit : -1")
+        S.Tip(self, t)
     end)
     r.count:SetScript("OnLeave", S.HideTip)
     r.price = S.Text(r, S.F.label, C.text); r.price:SetJustifyH("RIGHT"); r.price:SetWordWrap(false)

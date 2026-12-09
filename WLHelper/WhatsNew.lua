@@ -2,6 +2,13 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.231", date = "2026-12-09", items = {
+    { s = "fix", fr = { "Prépa raid : les quantités suivent maintenant la vraie durée des buffs sur Forever.", "Durées relevées sur Wowhead :" }, en = { "", "" } },
+    { s = "fix", fr = { "", "les nouveaux élixirs de Forever (Hibou, Sages, Baleine, Grizzly, Mangouste, Mageblood supérieur, Robustesse supérieure) durent 30 min ; l'élixir des Arcanes supérieur dure 1 h ; le flacon, 2 h ;" }, en = { "", "" } },
+    { s = "fix", fr = { "", "la nourriture « Bien nourri » dure 15 min ;" }, en = { "", "" } },
+    { s = "fix", fr = { "", "une huile de sorcier fait 5 applications de 30 min." }, en = { "", "" } },
+    { s = "fix", fr = { "", "La quantité proposée dépend du raid choisi : environ 2 h par défaut, 30 min pour Onyxia. Exemple : un élixir de 30 min est compté 4 fois pour un raid de 2 h, une seule fois pour Onyxia. L'infobulle du compteur rappelle la durée. Une quantité que tu as réglée toi-même ne change pas." }, en = { "Raid prep", "Amounts now follow how long each buff lasts on Forever (30-min elixirs, 15-min food, 1-h Greater Arcane, 2-h flask, 5-charge Wizard Oil) and the chosen raid's length (about 2 h, Onyxia 30 min). Amounts you set yourself are kept." } },
+  } },
   { v = "1.0.0-beta.230", date = "2026-12-09", items = {
     { s = "add", fr = { "Prépa raid : des enchantements moins chers pour les mages", ", dans « N choix » à côté de ceux du guide Wowhead :" }, en = { "", "" } },
     { s = "add", fr = { "Torse : Intelligence supérieure (+8 Int)", ", environ 1 po de composants, formule du maître enchanteur." }, en = { "", "" } },
@@ -64,9 +71,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.217", date = "2026-11-23", items = {
     { s = "fix", fr = { "Le n°1 de ta liste BiS a son badge même si ton objet n'est pas dans la liste.", "Quand l'objet porté n'était pas classé par Naowh, notre score décidait seul et pouvait refuser le badge au meilleur objet de la liste (l'Arcanoweave Cloak chez le marchand, face à une Deep Woodlands Cloak). Le n°1 de la liste passe maintenant devant, et l'infobulle dit « Liste BiS de Naowh : n°1, ton objet n'y est pas »." }, en = { "The BiS list's #1 gets its arrow even when the worn item is not in the list (Arcanoweave Cloak over a Deep Woodlands Cloak).", "" } },
-  } },
-  { v = "1.0.0-beta.216", date = "2026-11-23", items = {
-    { s = "fix", fr = { "Sacs dit quand LibForeverData est désactivé.", "Sans cette bibliothèque, la fenêtre ne sait pas quelle quête utilise quel objet : elle ne liste plus rien et dit de l'activer dans la liste des addons, au lieu de proposer des objets au hasard." }, en = { "The Bags window says when LibForeverData is turned off instead of listing items it cannot judge.", "" } },
-    { s = "fix", fr = { "Omokk's Head et Warosh's Scroll sont reliés à la quête Urok Doomhowl", ". Une fois la quête rendue, Sacs les propose." }, en = { "Omokk's Head and Warosh's Scroll are tied to \"Urok Doomhowl\": offered once it is turned in.", "" } },
   } },
 }

@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.231] — 2026-12-09
+
+### Corrigé / Fixed
+- **Prépa raid : les quantités suivent maintenant la vraie durée des buffs sur Forever.** Durées relevées sur Wowhead :
+  - les nouveaux élixirs de Forever (Hibou, Sages, Baleine, Grizzly, Mangouste, Mageblood supérieur, Robustesse supérieure) durent **30 min** ; l'élixir des Arcanes supérieur dure 1 h ; le flacon, 2 h ;
+  - la nourriture « Bien nourri » dure **15 min** ;
+  - une huile de sorcier fait 5 applications de 30 min.
+  - La quantité proposée dépend du raid choisi : environ 2 h par défaut, 30 min pour Onyxia. Exemple : un élixir de 30 min est compté 4 fois pour un raid de 2 h, une seule fois pour Onyxia. L'infobulle du compteur rappelle la durée. Une quantité que tu as réglée toi-même ne change pas.
+  *Raid prep: amounts now follow how long each buff lasts on Forever (30-min elixirs, 15-min food, 1-h Greater Arcane, 2-h flask, 5-charge Wizard Oil) and the chosen raid's length (about 2 h, Onyxia 30 min). Amounts you set yourself are kept.*
+
 ## [1.0.0-beta.230] — 2026-12-09
 
 ### Ajouté / Added
