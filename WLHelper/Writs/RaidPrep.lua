@@ -111,6 +111,8 @@ end
 
 -- English effect text (Wowhead's) said in French: the words that come back in the guides
 local FX_FR = {
+    { "Cheaper choice, not in the guide", "moins cher, hors guide" }, { "%(found recipe%)", "(formule trouvée en jeu)" },
+    { "%(trainer%)", "(maître)" }, { "casting speed", "vitesse d'incantation" }, { "Enchanting", "Enchantement" },
     { "Absorbs fire damage", "absorbe les dégâts de Feu" }, { "Deep Breath", "Souffle profond" },
     { "%+2%% hit, crit, haste or less dodge/parry there", "+2 %% toucher, critique, hâte ou moins d'esquive/parade là-bas" },
     { "Engineering", "Ingénierie" }, { "Undead", "Morts-vivants" }, { "Elementals", "Élémentaires" },
@@ -380,6 +382,8 @@ RP.REAGENTS = {
     [25074] = { 20725, 3, 14344, 10, 7080, 4 },                          -- Gloves - Frost Power
     [1328948] = { 11178, 2, 11176, 8, 11175, 2, 12361, 1 },              -- Boots - Speed
     [13948] = { 11178, 1, 8153, 1 },                                     -- Gloves - Minor Haste
+    [13917] = { 11175, 1 },                                              -- Chest - Superior Intellect
+    [20008] = { 16202, 2 },                                              -- Bracer - Greater Intellect
 }
 local naowhTried = false
 local function NaowhReagents(spell)

@@ -313,6 +313,8 @@ D["MAGE/arcane"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever
     { slot = "legs", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
+    { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
+    { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -354,6 +356,8 @@ D["MAGE/fire"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/g
     { slot = "legs", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", item = 252487, fx = "+6 Spell Power, +40 armor", req = "Level 50" },
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
+    { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
+    { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },
@@ -393,6 +397,8 @@ D["MAGE/frost"] = { date = "2026-12-09", url = "https://www.wowhead.com/forever/
     { slot = "legs", spell = 22844, fx = "+8 Spell Power", req = "Libram of Focus, Dire Maul" },
     { slot = "feet", spell = 1328948, fx = "+8% Movement Speed", req = "280 Enchanting" },
     { slot = "hands", spell = 13948, ids = { 931 }, fx = "+1% casting speed", req = "250 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
+    { slot = "chest", spell = 13917, ids = { 913 }, fx = "+8 Intellect", req = "230 Enchanting (trainer)", note = "Cheaper choice, not in the guide" },
+    { slot = "wrist", spell = 20008, ids = { 1883 }, fx = "+7 Intellect", req = "255 Enchanting (found recipe)", note = "Cheaper choice, not in the guide" },
   },
   cons = {
     { k = "flask", items = { 13512 }, fx = "+150 Spell Power" },

@@ -2,6 +2,12 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.230", date = "2026-12-09", items = {
+    { s = "add", fr = { "Prépa raid : des enchantements moins chers pour les mages", ", dans « N choix » à côté de ceux du guide Wowhead :" }, en = { "", "" } },
+    { s = "add", fr = { "Torse : Intelligence supérieure (+8 Int)", ", environ 1 po de composants, formule du maître enchanteur." }, en = { "", "" } },
+    { s = "add", fr = { "Poignets : Intelligence majeure (+7 Int)", ", environ 2 po de composants, formule trouvée en jeu." }, en = { "", "" } },
+    { s = "add", fr = { "", "Ils sont marqués « moins cher, hors guide ». Les exigences d'enchantement s'affichent maintenant en français." }, en = { "Raid prep", "Cheaper enchants for mages beside the guide's (chest +8 Intellect, bracers +7 Intellect), marked \"cheaper, not in the guide\"; the enchanting requirements now read in French." } },
+  } },
   { v = "1.0.0-beta.229", date = "2026-12-09", items = {
     { s = "add", fr = { "Prépa raid : le prix des enchantements et l'achat de leurs composants.", "" }, en = { "", "" } },
     { s = "add", fr = { "Chaque enchantement montre le coût de ses composants à l'HV.", "Le détail (quantité, ce que tu as déjà, prix) est dans l'infobulle. Le haut de la fenêtre donne le total pour les emplacements encore vides." }, en = { "", "" } },
@@ -62,8 +68,5 @@ ns.WHATSNEW = {
   { v = "1.0.0-beta.216", date = "2026-11-23", items = {
     { s = "fix", fr = { "Sacs dit quand LibForeverData est désactivé.", "Sans cette bibliothèque, la fenêtre ne sait pas quelle quête utilise quel objet : elle ne liste plus rien et dit de l'activer dans la liste des addons, au lieu de proposer des objets au hasard." }, en = { "The Bags window says when LibForeverData is turned off instead of listing items it cannot judge.", "" } },
     { s = "fix", fr = { "Omokk's Head et Warosh's Scroll sont reliés à la quête Urok Doomhowl", ". Une fois la quête rendue, Sacs les propose." }, en = { "Omokk's Head and Warosh's Scroll are tied to \"Urok Doomhowl\": offered once it is turned in.", "" } },
-  } },
-  { v = "1.0.0-beta.215", date = "2026-11-23", items = {
-    { s = "fix", fr = { "Sacs ne propose plus de jeter un objet qu'aucune quête connue n'utilise.", "La liste « À détruire toi-même » mettait des objets que nos données ne savent pas relier à une quête : le Unadorned Seal of Ascension (la clé du pic Rochenoire supérieur), Omokk's Head et Warosh's Scroll (Urok Doomhowl), les Deadwood Tribal Beads (monnaie des furbolgs Barkskin). Ne pas les connaître ne veut pas dire qu'ils sont inutiles : ils ne sont plus listés. Seuls restent les objets d'une quête rendue, et ceux d'une quête d'une autre faction ou classe." }, en = { "The Bags window no longer lists items no known quest uses (the Upper Blackrock Spire seal, Omokk's Head, Warosh's Scroll, the Barkskin beads): unknown is not useless.", "" } },
   } },
 }

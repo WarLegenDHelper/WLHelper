@@ -6,6 +6,15 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.230] — 2026-12-09
+
+### Ajouté / Added
+- **Prépa raid : des enchantements moins chers pour les mages**, dans « N choix » à côté de ceux du guide Wowhead :
+  - **Torse : Intelligence supérieure (+8 Int)**, environ 1 po de composants, formule du maître enchanteur.
+  - **Poignets : Intelligence majeure (+7 Int)**, environ 2 po de composants, formule trouvée en jeu.
+  - Ils sont marqués « moins cher, hors guide ». Les exigences d'enchantement s'affichent maintenant en français.
+  *Raid prep: cheaper enchants for mages beside the guide's (chest +8 Intellect, bracers +7 Intellect), marked "cheaper, not in the guide"; the enchanting requirements now read in French.*
+
 ## [1.0.0-beta.229] — 2026-12-09
 
 ### Ajouté / Added
