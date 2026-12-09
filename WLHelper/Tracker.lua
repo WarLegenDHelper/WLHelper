@@ -65,7 +65,7 @@ function TR.Action(n, st, log)
     -- a quest that starts from an item: which one (report: "I did The Essence of Eranikus already",
     -- the second quest of that name starts from the Oathstone in the bags)
     local qq = ns.Q[n.q]
-    local it = qq and qq.s and qq.s.i == 1 and (qq.si or qq.s.n)
+    local it = ns.StartItem(qq)
     if it and L.TR_FROM_ITEM then a.text = a.text .. "  " .. Hex(T.muted) .. L.TR_FROM_ITEM:format((ns.LN and ns.LN("item", it)) or it) .. "|r" end
   elseif n.kind == "t" then a.kind, a.text, a.sub = "turn", L.TR_TURN:format(qn), Where(n)
   elseif n.kind == "h" then a.kind, a.text, a.sub = "have", L.TR_HAVE:format(qn), Where(n)

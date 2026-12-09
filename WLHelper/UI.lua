@@ -2161,7 +2161,7 @@ local function FocusModel(card, nd, log, dkey, st)
   if (kind == "c" or kind == "o" or kind == "t") and s == "none" then
     -- a quest that starts from an item in the bags (Oathstone...): say which item, not "accept it"
     local qq = ns.Q[nd.q]
-    local startItem = qq and qq.s and qq.s.i == 1 and (qq.si or qq.s.n)
+    local startItem = ns.StartItem(qq)
     if startItem and L.CARD_NOTLOG_ITEM then
       local nm = (ns.LN and ns.LN("item", startItem)) or startItem
       M.why[#M.why + 1] = Hex(T.warn) .. L.CARD_NOTLOG_ITEM:format(nm) .. "|r"
@@ -2201,6 +2201,9 @@ local function FocusModel(card, nd, log, dkey, st)
     local a = ns.AreaOf and ns.AreaOf(nd)
     if a and type(a.note) == "string" and a.note ~= "" then M.why[#M.why + 1] = tx .. ns.T(a.note) .. "|r" end
   end
+  -- the objective's own tip (o.note: where it drops best, bind on pickup...; report: "the beads are
+  -- listed on three ogres only, every Gordok ogre drops them")
+  if o and type(o.note) == "string" and o.note ~= "" then M.why[#M.why + 1] = tx .. ns.T(o.note) .. "|r" end
   if ns.PartyLine then
     local pl = ns.PartyLine(nd.q)
     if pl then M.why[#M.why + 1] = tx .. pl .. "|r" end
@@ -4055,8 +4058,8 @@ RenderNow = function()
       if not ok then
         -- a quest that starts from an item (the Essence of Eranikus, an Oathstone): how to take it,
         -- in words (report: "I looted the essence and don't understand where to accept the next quest")
-        if nd.kind == "a" and s == "none" and q.s and q.s.i == 1 and L.ROW_ITEM_START then
-          local it = q.si or q.s.n
+        local it = nd.kind == "a" and s == "none" and ns.StartItem(q)
+        if it and L.ROW_ITEM_START then
           if it then table.insert(parts, Hex(T.warn) .. L.ROW_ITEM_START:format((ns.LN and ns.LN("item", it)) or it) .. "|r") end
         end
         if nd.kind == "a" and s == "none" then

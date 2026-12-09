@@ -401,6 +401,14 @@ end
 -- chain, not a dungeon's: even started, it stays out of a dungeon's route until its own quest there
 -- is next (report: "a very long class quest, not really a dungeon quest"); ticked by hand, it goes in.
 -- Forever's own numbers for it are recognised by title (Curated.lua).
+-- The item a quest starts from (q.si, or "Item start: X" in its giver text), nil for a giver NPC.
+-- q.s.i only says the giver is inside the dungeon: an NPC there (Falrin Treeshaper, Lorekeeper
+-- Lydros) is no item (report: "Accept Falrin's Vendetta · item Falrin Treeshaper in your bags")
+function ns.StartItem(q)
+  if type(q) ~= "table" then return nil end
+  if q.si then return q.si end
+  return type(q.st) == "string" and q.st:match("^Item start: ([^,(]+)") or nil
+end
 local DS2_START = {}
 for id = 8905, 8920 do DS2_START[id] = true end
 ns.DS2_START = DS2_START

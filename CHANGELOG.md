@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.226] — 2026-12-09
+
+### Corrigé / Fixed
+- **Un PNJ dans un donjon n'est plus pris pour un objet.** Le guide affichait « Accepter La vendetta de Falrin · objet Falrin Treeshaper dans tes sacs » : un PNJ qui donne une quête à l'intérieur d'un donjon passait pour un objet à utiliser. Ça touchait d'autres quêtes de donjon (Lorekeeper Lydros, Knot Thimblejack, Commander Gor'shak...). Seules les quêtes qui commencent vraiment par un objet le disent maintenant.
+  *An NPC who gives a quest inside a dungeon (Falrin Treeshaper, Lorekeeper Lydros, Knot Thimblejack...) is no longer shown as an item to use from the bags.*
+- **Perles de guerre ogres : tous les ogres de Hache-tripes Nord.** La vendetta de Falrin les liait à trois ogres nommés seulement. Tous les ogres Gordok de Hache-tripes Nord en lâchent : le guide dit maintenant de nettoyer toute l'aile plutôt que de faire un tribute run, et cite aussi le Pic Rochenoire inférieur.
+  *Ogre Warbeads: every Gordok ogre in Dire Maul North drops them (clear the wing rather than a tribute run); Lower Blackrock Spire too.*
+- **Les conseils d'un objectif s'affichent enfin sur la carte du guide.** Où l'objet tombe le mieux, s'il est lié quand ramassé... (par exemple pour la Couronne et la Robe du set de donjon 1) : ces conseils étaient dans les données mais jamais montrés.
+  *An objective's own tip (best drop spot, bind on pickup...) now shows on the guide's card; it was in the data but never shown.*
+
 ## [1.0.0-beta.225] — 2026-12-09
 
 ### Corrigé / Fixed

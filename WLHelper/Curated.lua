@@ -1363,3 +1363,9 @@ do
   end
   ns.TR["Bind on equip: buy them at the auction house, or keep a pair from a Scholomance run."] = "Liés quand équipés : achète-les à l'hôtel des ventes, ou garde ceux d'un passage à Scholomance."
 end
+
+-- Falrin's Vendetta (8949): every Gordok ogre drops the Ogre Warbeads, not three named ones (Data.lua)
+ns.TR["Gordok ogres, Dire Maul North (every ogre in the wing, not only the bosses)"] = "Ogres Gordok, Hache-tripes Nord (tous les ogres de l'aile, pas seulement les boss)"
+ns.TR["Ogres of Lower Blackrock Spire"] = "Ogres du Pic Rochenoire inférieur"
+ns.TR["Every Gordok ogre in Dire Maul North can drop them: clear the wing instead of a tribute run (players report 13 to 17 beads in one full run). Lower Blackrock Spire ogres drop them too but there are far fewer; the ogres outside, in the Dire Maul courtyard, very rarely."] = "Tous les ogres Gordok de Hache-tripes Nord peuvent les lâcher : nettoie toute l'aile au lieu d'un tribute run (des joueurs en rapportent 13 à 17 en un passage complet). Les ogres du Pic Rochenoire inférieur en lâchent aussi, mais ils sont bien moins nombreux ; ceux de dehors, dans la cour de Hache-tripes, très rarement."
+ns.TR["Collect 25 Ogre Warbeads from the ogres of Dire Maul North (clear the whole wing) or Lower Blackrock Spire."] = "Récupère 25 Perles de guerre ogres sur les ogres de Hache-tripes Nord (nettoie toute l'aile) ou du Pic Rochenoire inférieur."
