@@ -6,6 +6,20 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.233] — 2026-12-09
+
+### Ajouté / Added
+- **Prépa raid : une fenêtre d'achat, un clic par objet.** « Tout acheter », « Composants » et « Acheter » ouvrent maintenant une petite fenêtre « Achats » à côté de l'hôtel des ventes, au lieu de la page d'achat de Blizzard.
+  - Pour chaque objet, WL Helper cherche les ventes, prend les moins chères et demande au jeu le prix exact de la quantité voulue. Le bouton affiche alors « Acheter : 3 po 36 » : **un clic achète**, puis l'objet suivant s'affiche tout seul.
+  - Le jeu exige un clic du joueur pour chaque achat, pour tous les addons (Auctionator et TSM aussi) : rien n'est jamais acheté sans ce clic.
+  - **Prix vérifié** : un prix plus d'une fois et demie au-dessus du prix attendu (scan, Auctionator ou TSM) s'affiche en rouge avant l'achat.
+  - Un objet pas en vente est signalé, puis passé. S'il y en a moins que voulu, la fenêtre achète ce qui reste. Il y a aussi « Passer », « Arrêter », et un message si ton or ne suffit pas. À la fin, le total dépensé s'affiche dans le chat.
+  - Un objet qui n'est pas une marchandise (vendu à l'unité) ouvre toujours la page d'achat du jeu.
+  *Raid prep: a buy window beside the auction house. Each item is looked up, quoted for the exact amount, and bought with one click on "Buy: 3g 36s"; the next one comes up by itself. The game needs that click for every purchase, from any addon. Prices far above the expected one show in red; items not for sale are skipped.*
+- **Prépa raid : ce qu'il faut acheter pour un enchantement est écrit sur sa ligne**, sans survol : « À acheter : 3 × Cristal de Nexus, 24 × Poussière d'illusion... », sans ce que tu as déjà en sac. Le bouton de la ligne s'appelle maintenant « Acheter ».
+- Le bouton « N choix » affichait « 4 picked » et un carré en anglais. Il dit maintenant « 4 options » avec une flèche que la police du jeu sait afficher.
+  *Raid prep: each enchant row now says what to buy ("To buy: 3 × Nexus Crystal, ..."), what you hold taken off; its button reads "Buy". The "N choices" button no longer shows "4 picked" and a box glyph.*
+
 ## [1.0.0-beta.232] — 2026-12-09
 
 ### Corrigé / Fixed

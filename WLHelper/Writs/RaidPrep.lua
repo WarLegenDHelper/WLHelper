@@ -2,8 +2,8 @@
 -- enchants Wowhead's WoW Forever guides recommend (Writs/RaidPrepData.lua, one entry per spec), with
 -- what you already have (bags and bank), the price of each from the addon's own auction house scan
 -- (WP.Price: the scan, then Auctionator, then TSM), the cheaper choices of each line, and one button
--- that opens the buy page of every missing item in turn (WP.Scan.BuyQueue: the player still clicks
--- the game's own Buy button each time). Enchants are read on the gear you wear.
+-- that buys every missing item in turn from WL Helper's buy window (WP.Buyer: one click per
+-- purchase, as the game requires). Enchants are read on the gear you wear.
 local ADDON, root = ...
 local ns = root.Writs
 local WP = ns.WP
@@ -40,7 +40,7 @@ ns.AddEnglish({
     ["le moins cher"] = "the cheapest",
     ["conseillé"] = "recommended",
     ["optionnel"] = "optional",
-    ["%d choix"] = "%d choices",
+    ["%d choix possibles"] = "%d options",
     ["Clic : choisir celui-ci"] = "Click: pick this one",
     ["Clic gauche : +1 · clic droit : -1"] = "Left-click: +1 · right-click: -1",
     ["Quantité pour un raid"] = "Amount for one raid",
@@ -61,6 +61,9 @@ ns.AddEnglish({
     ["Composants"] = "Materials",
     ["Composants :"] = "Materials:",
     ["composants ?"] = "materials ?",
+    ["Composants : tu as tout"] = "Materials: you have them all",
+    ["À acheter : %s"] = "To buy: %s",
+    ["Composants inconnus : demande à l'enchanteur"] = "Materials unknown: ask the enchanter",
     ["Tu as déjà tous les composants."] = "You already have every material.",
     ["composants des manquants : ~%s"] = "materials for the missing ones: ~%s",
     ["Aucun raid précis"] = "No raid in particular",
@@ -473,6 +476,13 @@ function RP.SetEnchantPick(spec, slot, e)
     d.epick[(spec or "") .. "#" .. slot] = e and (e.spell or e.item) or nil
 end
 
+-- buys a list from the WL Helper buy window (WP.Buyer: one click per purchase, the price checked
+-- first), else opens Blizzard's buy pages in turn
+function RP.Buy(list)
+    if WP.Buyer and WP.Buyer.Start then WP.Buyer.Start(list)
+    elseif WP.Scan then WP.Scan.BuyQueue(list) end
+end
+
 -- ---------------------------------------------------------------- window
 local win
 local open = {}           -- [line key] = true: its other choices shown
@@ -537,7 +547,7 @@ local function MakeLine(parent)
     r.more:SetScript("OnClick", function() if r.line then open[r.line.key] = not open[r.line.key] or nil; RP.Fill() end end)
     r.buy = S.Button(r, L("Acheter"), 72, 22, "secondary", function()
         if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
-        if r.itemID and WP.Scan then WP.Scan.OpenToBuy(r.itemID, math.max(1, r.buyQty or 1)) end
+        if r.itemID then RP.Buy({ { id = r.itemID, qty = math.max(1, r.buyQty or 1) } }) end
     end)
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
@@ -590,7 +600,7 @@ local function PaintLine(r, W, line, id, alt)
     end
     right = right + 56 + 10
     if not alt and #line.g.items > 1 then
-        r.more.text:SetText(string.format(L("%d choix"), #line.g.items) .. (open[line.key] and " ▾" or " ›"))
+        r.more.text:SetText(string.format(L("%d choix possibles"), #line.g.items) .. (open[line.key] and " «" or " »"))
         local mw = math.ceil(root.TextWidth and root.TextWidth(r.more.text) or 52) + 4
         r.more:SetSize(mw, 20); r.more:ClearAllPoints(); r.more:SetPoint("RIGHT", -right, 0); r.more:Show()
         right = right + mw + 10
@@ -620,16 +630,17 @@ local function MakeEnchant(parent)
     r.slot = S.Text(r, S.F.meta, C.muted); r.slot:SetJustifyH("LEFT"); r.slot:SetWordWrap(false)
     r.name = S.Text(r, S.F.label, C.fg); r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
     r.fx = S.Text(r, S.F.meta, C.muted); r.fx:SetJustifyH("LEFT"); r.fx:SetWordWrap(false)
+    r.mats = S.Text(r, S.F.meta, C.text); r.mats:SetJustifyH("LEFT"); r.mats:SetWordWrap(false)
     r.state = S.Text(r, S.F.label, C.ok); r.state:SetJustifyH("RIGHT"); r.state:SetWordWrap(false)
     r.cost = S.Text(r, S.F.label, C.text); r.cost:SetJustifyH("RIGHT"); r.cost:SetWordWrap(false)
     r.more = CreateFrame("Button", nil, r)
     r.more.text = S.Text(r.more, S.F.meta, C.muted); r.more.text:SetPoint("RIGHT"); r.more.text:SetJustifyH("RIGHT")
     r.more:SetScript("OnClick", function() if r.okey then open[r.okey] = not open[r.okey] or nil; RP.Fill() end end)
-    r.buy = S.Button(r, L("Composants"), 96, 22, "secondary", function()
+    r.buy = S.Button(r, L("Acheter"), 96, 22, "secondary", function()
         if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
         local list = RP.EnchantBuyList(r.e)
         if #list == 0 then WP.Print(L("Tu as déjà tous les composants.")); return end
-        if WP.Scan then WP.Scan.BuyQueue(list) end
+        RP.Buy(list)
     end)
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
@@ -665,6 +676,22 @@ local STATE = {
     done = { "Fait", "ok" }, enchanted = { "Enchanté", "ok" }, other = { "Autre enchantement", "gold" },
     missing = { "Manquant", "warn" }, empty = { "Rien d'équipé", "faint" },
 }
+local EROW_H, EALT_H = 58, 52
+-- "To buy: 3 × Nexus Crystal, 24 × Illusion Dust" (what you hold taken off), or what is needed
+function RP.MaterialsText(e)
+    local r = RP.Reagents(e)
+    if not r then return e.item and "" or nil end
+    local buy, held = {}, true
+    for i = 1, #r - 1, 2 do
+        local need = r[i + 1] - RP.Have(r[i])
+        if need > 0 then
+            held = false
+            buy[#buy + 1] = string.format("%d × %s", need, ItemName(r[i]) or ("#" .. r[i]))
+        end
+    end
+    if held then return L("Composants : tu as tout") end
+    return string.format(L("À acheter : %s"), table.concat(buy, ", "))
+end
 local function CostText(e)
     local c, unknown = RP.EnchantCost(e)
     if not c then return Colored(L("composants ?"), C.faint) end
@@ -674,7 +701,7 @@ end
 local function PaintEnchant(r, W, row, e, alt, spec)
     r.e, r.row, r.alt = e, row, alt
     r.okey = "ench#" .. row.slot
-    r:SetSize(W, alt and ALT_H or ROW_H)
+    r:SetSize(W, alt and EALT_H or EROW_H)
     r.bg:SetShown(not alt)
     r.slot:SetShown(not alt)
     r.slot:SetText(row.label); r.slot:ClearAllPoints(); r.slot:SetPoint("LEFT", 8, 0); r.slot:SetWidth(88)
@@ -693,7 +720,7 @@ local function PaintEnchant(r, W, row, e, alt, spec)
     end
     right = right + 120 + 10
     if not alt and #row.list > 1 then
-        r.more.text:SetText(string.format(L("%d choix"), #row.list) .. (open[r.okey] and " ▾" or " ›"))
+        r.more.text:SetText(string.format(L("%d choix possibles"), #row.list) .. (open[r.okey] and " «" or " »"))
         local mw = math.ceil(root.TextWidth and root.TextWidth(r.more.text) or 52) + 4
         r.more:SetSize(mw, 20); r.more:ClearAllPoints(); r.more:SetPoint("RIGHT", -right, 0); r.more:Show()
         right = right + mw + 10
@@ -708,6 +735,9 @@ local function PaintEnchant(r, W, row, e, alt, spec)
     if e.note then fx = (fx ~= "" and (fx .. "  ·  ") or "") .. Colored(RP.Effect(e.note), C.gold) end
     if e.req then fx = (fx ~= "" and (fx .. "  ·  ") or "") .. string.format(L("Requis : %s"), RP.Effect(e.req)) end
     r.fx:SetText(fx); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, alt and -18 or -21)
+    local mats = RP.MaterialsText(e)
+    if not mats then mats = Colored(L("Composants inconnus : demande à l'enchanteur"), C.faint) end
+    r.mats:SetText(mats); r.mats:SetWidth(textW); r.mats:ClearAllPoints(); r.mats:SetPoint("TOPLEFT", x, alt and -32 or -37)
 end
 
 local function Header(child, text, count, y, W)
@@ -770,13 +800,13 @@ function RP.Fill()
                 local r = Take("ench", MakeEnchant, child)
                 PaintEnchant(r, W, row, RP.EnchantPick(spec, row), false, spec)
                 r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
-                y = y + ROW_H + 2
+                y = y + EROW_H + 2
                 if open["ench#" .. row.slot] then
                     for _, e in ipairs(row.list) do
                         local ar = Take("ench", MakeEnchant, child)
                         PaintEnchant(ar, W, row, e, true, spec)
                         ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
-                        y = y + ALT_H + 2
+                        y = y + EALT_H + 2
                     end
                 end
             end
@@ -824,7 +854,7 @@ local function Build()
     win.buyAll = S.Button(win, L("Tout acheter"), 130, 28, "primary", function()
         local list = RP.BuyList(RP.SpecKey())
         if #list == 0 then WP.Print(L("Rien à acheter : tu as tout.")); return end
-        if WP.Scan then WP.Scan.BuyQueue(list) end
+        RP.Buy(list)
     end)
     win.buyAll:SetDisabledReason(L("Ouvre l'hôtel des ventes d'abord."))
     win.intro = S.Text(win, S.F.meta, C.muted); win.intro:SetJustifyH("LEFT"); win.intro:SetJustifyV("TOP")
