@@ -54,8 +54,8 @@ ns.AddEnglish({
     ["Demande à un enchanteur ; requis : %s"] = "Ask an enchanter; requires: %s",
     ["Requis : %s"] = "Requires: %s",
     ["Maj-clic : le lien dans la discussion"] = "Shift-click: link it in chat",
-    ["L'achat s'ouvre objet par objet : clique sur Acheter dans la fenêtre du jeu à chaque fois."] =
-        "Buying opens item by item: click Buy in the game's window each time.",
+    ["Achat dans la fenêtre « Achats », objet par objet : « Voir le prix », puis « Acheter »."] =
+        "Buying in the \"Purchases\" window, item by item: \"See the price\", then \"Buy\".",
     ["Farouche (tank)"] = "Feral (tank)",
     ["Raid :"] = "Raid:",
     ["Composants"] = "Materials",
@@ -815,7 +815,7 @@ function RP.Fill()
     win.empty:SetShown(not d)
     local date = d and d.date or ""
     win.introText = string.format(L("Source : guides « Enchants & Consumables » de Wowhead (WoW Forever), %s. Prix : scan de l'HV de WL Helper, sinon Auctionator ou TSM."), date)
-        .. "\n" .. L("L'achat s'ouvre objet par objet : clique sur Acheter dans la fenêtre du jeu à chaque fois.")
+        .. "\n" .. L("Achat dans la fenêtre « Achats », objet par objet : « Voir le prix », puis « Acheter ».")
     win.listH = y
     -- buttons
     local ahOpen = WP.AuctionHouseOpen and WP.AuctionHouseOpen()

@@ -6,6 +6,14 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.234] — 2026-12-11
+
+### Corrigé / Fixed
+- **Fenêtre « Achats » : elle restait bloquée sur « Demande du prix... »**, sans jamais rien acheter. Sur Forever, le jeu ne donne le prix d'un achat que si la demande vient d'un clic du joueur.
+  - Chaque objet se fait maintenant en **deux clics sur le même bouton** : « Voir le prix (~30 po 99) », puis « Acheter : 30 po 99 ». L'objet suivant s'affiche tout seul.
+  - Si le jeu ne donne toujours pas de prix, la fenêtre le dit : tu peux recliquer, ou utiliser le nouveau bouton **« Page de l'HV »**, qui ouvre la page d'achat de Blizzard pour cet objet.
+  *Purchases window: it stayed on "Asking for the price..." and never bought. On Forever the game prices a purchase only when the request comes from a click, so each item now takes two clicks on the same button ("See the price", then "Buy: 30g 99s"); if no price comes, an "AH page" button opens Blizzard's buy page for that item.*
+
 ## [1.0.0-beta.233] — 2026-12-09
 
 ### Ajouté / Added

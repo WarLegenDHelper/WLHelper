@@ -6,8 +6,10 @@
 -- does for every addon: nothing is ever bought without that click.
 -- A price far above the expected one (WP.Price: scan, Auctionator, TSM) is shown in red first.
 -- Items that are not commodities (one auction each) open Blizzard's buy page instead.
--- Should the game refuse to start a price quote outside a click, the button asks for one click to
--- see the price, then one to buy.
+-- On WoW Forever the game answers a price request only when it comes from a click (seen in game
+-- 2026-12-11: asked by itself after the listings came in, no price ever arrived), so each item
+-- takes two clicks on the same button: "See the price", then "Buy: 3g 36s". When the game gives
+-- no price, the window says so and offers Blizzard's buy page for that item.
 local ADDON, root = ...
 local ns = root.Writs
 local WP = ns.WP
@@ -25,6 +27,9 @@ ns.AddEnglish({
     ["Acheter : %s"] = "Buy: %s",
     ["Voir le prix"] = "See the price",
     ["Passer"] = "Skip",
+    ["Page de l'HV"] = "AH page",
+    ["Voir le prix (~%s)"] = "See the price (~%s)",
+    ["Le jeu n'a pas donné de prix : reclique, ou achète-le avec « Page de l'HV »."] = "The game gave no price: click again, or buy it with \"AH page\".",
     ["Arrêter"] = "Stop",
     ["%s l'unité · prévu %s"] = "%s each · expected %s",
     ["%s l'unité"] = "%s each",
@@ -37,8 +42,8 @@ ns.AddEnglish({
     ["Suivant"] = "Next",
     ["Achats terminés : %d acheté(s) pour %s."] = "Purchases done: %d bought for %s.",
     ["Achats arrêtés."] = "Purchases stopped.",
-    ["Un clic par achat : le jeu l'exige pour chaque addon. Le suivant s'affiche tout seul."] =
-        "One click per purchase: the game asks it of every addon. The next one comes up by itself.",
+    ["Deux clics par objet : voir le prix, puis acheter. Le jeu l'exige pour chaque addon ; l'objet suivant s'affiche tout seul."] =
+        "Two clicks per item: see the price, then buy. The game asks it of every addon; the next item comes up by itself.",
 })
 
 local api = C_AuctionHouse
@@ -48,7 +53,7 @@ local list, pos = {}, 0
 local state = "idle"     -- idle | search | quote | quoted | buying | page | none | short | poor | ask
 local cur                -- { id, qty, want, unit, total, listed }
 local spent, bought = 0, 0
-local manualQuote = false  -- the game refused a quote outside a click (kept in WLWritsDB.buyerManual)
+local manualQuote = true   -- price asked on the player's click (see above)
 local timer
 
 local function safe(f, ...)
@@ -117,7 +122,11 @@ function B.Quote()
     if not cur then return end
     state = "quote"
     Paint()
-    Watch(8, "quote", function() state = "ask"; Paint() end)
+    Watch(8, "quote", function()
+        cur.noPrice = (cur.noPrice or 0) + 1
+        safe(api.CancelCommoditiesPurchase)
+        state = "ask"; Paint()
+    end)
     safe(api.StartCommoditiesPurchase, cur.id, cur.qty)
 end
 
@@ -165,7 +174,6 @@ function B.Start(items)
         if e.id and (e.qty or 0) > 0 then list[#list + 1] = { id = e.id, qty = e.qty } end
     end
     if #list == 0 then return end
-    manualQuote = manualQuote or (WLWritsDB and WLWritsDB.buyerManual) or false
     B.Show()
     Next()
 end
@@ -200,22 +208,29 @@ function B.Click()
     end
 end
 function B.Skip() if state ~= "idle" then Next() end end
+-- Blizzard's own buy page for this item (when the game gives this window no price)
+function B.Page()
+    if not cur then return end
+    if state == "quote" or state == "quoted" then safe(api.CancelCommoditiesPurchase) end
+    state = "page"
+    if WP.Scan and WP.Scan.OpenToBuy then WP.Scan.OpenToBuy(cur.id, cur.qty or cur.want) end
+    Paint()
+end
 
 -- ---------------------------------------------------------------- events
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "COMMODITY_SEARCH_RESULTS_UPDATED", "COMMODITY_SEARCH_RESULTS_ADDED", "COMMODITY_PRICE_UPDATED",
     "COMMODITY_PRICE_UNAVAILABLE", "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED",
-    "AUCTION_HOUSE_CLOSED", "ADDON_ACTION_BLOCKED", "AUCTION_HOUSE_PURCHASE_COMPLETED" }) do
+    "AUCTION_HOUSE_CLOSED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "AUCTION_HOUSE_PURCHASE_COMPLETED" }) do
     pcall(ev.RegisterEvent, ev, e)
 end
 function B._Event(e, a1, a2)
     if e == "AUCTION_HOUSE_CLOSED" then if state ~= "idle" then B.Stop() end return end
     if state == "idle" or not cur then return end
-    if e == "ADDON_ACTION_BLOCKED" then
+    if e == "ADDON_ACTION_BLOCKED" or e == "ADDON_ACTION_FORBIDDEN" then
         -- the quote needs a click on this client: ask for one from now on
         if a1 == ADDON and type(a2) == "string" and a2:find("StartCommoditiesPurchase") then
             manualQuote = true
-            if WLWritsDB then WLWritsDB.buyerManual = true end
             if state == "quote" then state = "ask"; Paint() end
         end
     elseif (e == "COMMODITY_SEARCH_RESULTS_UPDATED" or e == "COMMODITY_SEARCH_RESULTS_ADDED") and state == "search" then
@@ -258,6 +273,7 @@ local function Build()
     win.go = S.Button(win, L("Acheter"), W - 2 * PAD, 34, "primary", function() B.Click() end)
     win.skip = S.Button(win, L("Passer"), 100, 24, "secondary", function() B.Skip() end)
     win.stop = S.Button(win, L("Arrêter"), 100, 24, "ghost", function() B.Stop() end)
+    win.page = S.Button(win, L("Page de l'HV"), 100, 24, "secondary", function() B.Page() end)
     local y = (win.headerH or 44) + 10
     win.step:SetPoint("TOPLEFT", PAD, -y); win.step:SetWidth(W - 2 * PAD)
     win.icon:SetPoint("TOPLEFT", PAD, -(y + 18))
@@ -267,6 +283,7 @@ local function Build()
     win.go:SetPoint("TOPLEFT", PAD, -(y + 92))
     win.skip:SetPoint("TOPLEFT", PAD, -(y + 134))
     win.stop:SetPoint("TOPRIGHT", -PAD, -(y + 134))
+    win.page:SetPoint("LEFT", win.skip, "RIGHT", 8, 0)
     win:SetHeight(y + 134 + 24 + PAD)
     win:SetScript("OnHide", function() if state ~= "idle" then B.Stop() end end)
     return win
@@ -285,7 +302,7 @@ Paint = function()
     if unit and cur.expected then win.price:SetText(string.format(L("%s l'unité · prévu %s"), Money(unit), Money(cur.expected)))
     elseif unit then win.price:SetText(string.format(L("%s l'unité"), Money(unit)))
     else win.price:SetText("") end
-    local note, warn = L("Un clic par achat : le jeu l'exige pour chaque addon. Le suivant s'affiche tout seul."), false
+    local note, warn = L("Deux clics par objet : voir le prix, puis acheter. Le jeu l'exige pour chaque addon ; l'objet suivant s'affiche tout seul."), false
     if cur.listed and cur.listed < cur.want then note = string.format(L("Seulement %d en vente : j'achète ceux-là."), cur.listed) end
     if unit and cur.expected and cur.expected > 0 and unit > cur.expected * 1.5 then
         note, warn = string.format(L("Plus cher que prévu (×%.1f) : vérifie avant d'acheter."), unit / cur.expected), true
@@ -295,7 +312,12 @@ Paint = function()
     elseif state == "quote" then label = L("Demande du prix...")
     elseif state == "buying" then label = L("Achat en cours...")
     elseif state == "quoted" then label, enabled = string.format(L("Acheter : %s"), Money(cur.total or 0)), true
-    elseif state == "ask" then label, enabled = L("Voir le prix"), true
+    elseif state == "ask" then
+        label, enabled = L("Voir le prix"), true
+        if cur.estimate then label = string.format(L("Voir le prix (~%s)"), Money(cur.estimate)) end
+        if (cur.noPrice or 0) > 0 then
+            note, warn = L("Le jeu n'a pas donné de prix : reclique, ou achète-le avec « Page de l'HV »."), true
+        end
     elseif state == "none" then label, enabled, note, warn = L("Passer"), true, L("Pas en vente en ce moment."), true
     elseif state == "poor" then label, enabled, note, warn = L("Passer"), true, string.format(L("Pas assez d'or (%s)."), Money(cur.total or 0)), true
     elseif state == "page" then label, enabled, note = L("Suivant"), true, L("Achète-le dans la fenêtre de l'hôtel des ventes, puis clique « Suivant ».")
@@ -306,4 +328,5 @@ Paint = function()
     win.go:SetText(label)
     win.go:SetEnabled(enabled)
     win.skip:SetShown(pos < #list or state ~= "quoted")
+    win.page:SetShown(state ~= "page" and state ~= "buying")
 end

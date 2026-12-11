@@ -2,6 +2,11 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.234", date = "2026-12-11", items = {
+    { s = "fix", fr = { "Fenêtre « Achats » : elle restait bloquée sur « Demande du prix... »", ", sans jamais rien acheter. Sur Forever, le jeu ne donne le prix d'un achat que si la demande vient d'un clic du joueur." }, en = { "", "" } },
+    { s = "fix", fr = { "", "Chaque objet se fait maintenant en deux clics sur le même bouton : « Voir le prix (~30 po 99) », puis « Acheter : 30 po 99 ». L'objet suivant s'affiche tout seul." }, en = { "", "" } },
+    { s = "fix", fr = { "", "Si le jeu ne donne toujours pas de prix, la fenêtre le dit : tu peux recliquer, ou utiliser le nouveau bouton « Page de l'HV », qui ouvre la page d'achat de Blizzard pour cet objet." }, en = { "Purchases window", "It stayed on \"Asking for the price...\" and never bought. On Forever the game prices a purchase only when the request comes from a click, so each item now takes two clicks on the same button (\"See the price\", then \"Buy: 30g 99s\"); if no price comes, an \"AH page\" button opens Blizzard's buy page for that item." } },
+  } },
   { v = "1.0.0-beta.233", date = "2026-12-09", items = {
     { s = "add", fr = { "Prépa raid : une fenêtre d'achat, un clic par objet.", "« Tout acheter », « Composants » et « Acheter » ouvrent maintenant une petite fenêtre « Achats » à côté de l'hôtel des ventes, au lieu de la page d'achat de Blizzard." }, en = { "", "" } },
     { s = "add", fr = { "", "Pour chaque objet, WL Helper cherche les ventes, prend les moins chères et demande au jeu le prix exact de la quantité voulue. Le bouton affiche alors « Acheter : 3 po 36 » : un clic achète, puis l'objet suivant s'affiche tout seul." }, en = { "", "" } },
@@ -79,8 +84,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.220", date = "2026-11-25", items = {
     { s = "fix", fr = { "Sacs : un objet qu'une de tes quêtes pas encore faites demande n'est plus listé.", "Le Sceau d'ascension sans ornement (pour la clé du Pic Rochenoire supérieur) apparaissait sous « À vérifier » avec « Peut servir à une quête suivante » : il est maintenant gardé, sans être proposé." }, en = { "Bags", "An item a quest of yours not done yet needs (the Unadorned Seal of Ascension, for the Upper Blackrock Spire key) is no longer listed." } },
-  } },
-  { v = "1.0.0-beta.219", date = "2026-11-25", items = {
-    { s = "fix", fr = { "Sacs : les objets de réputation ne sont plus proposés à la destruction.", "Un objet qu'une quête répétable de ta faction demande encore et encore (les Pierres du Fléau de l'Aube d'argent, par exemple) n'apparaît plus dans la liste." }, en = { "Bags", "Items a repeatable quest of yours keeps asking for (the Argent Dawn's Scourgestones) are no longer listed to destroy." } },
   } },
 }
