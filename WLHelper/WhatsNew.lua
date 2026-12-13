@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.237", date = "2026-12-13", items = {
+    { s = "chg", fr = { "Prépa raid, plus simple.", "Deux onglets : Consommables et Enchantements. Un seul bouton en haut, « Acheter ce qui manque (N) », qui ouvre la fenêtre « Achats » avec tout (dans l'onglet Enchantements : les composants des enchantements manquants) ; les boutons « Acheter » de chaque ligne disparaissent. Les consommables sont rangés par moment, « Avant le pull » puis « En combat », une ligne par objet (l'effet est dans l'infobulle) ; ce que tu as déjà tient en une ligne « Déjà dans tes sacs », et « Situationnel » est replié." }, en = { "Raid prep, simpler", "Consumables and Enchants tabs, one \"Buy what's missing\" button, consumables grouped before the pull / in combat, one line per item, what you hold folded, situational lines folded." } },
+  } },
   { v = "1.0.0-beta.236", date = "2026-12-13", items = {
     { s = "chg", fr = { "Accueil, hebdo PvE : tu vois si la quête est dans ton journal.", "La carte dit « Pas dans ton journal : prends-la chez Pix Xizzix », « Dans ton journal : 1 objet sur 3 », « Dans ton journal : les 3 objets sont là, rends-la » ou « Faite cette semaine : rien à faire avant le reset ». L'explication tient en 3 étapes numérotées : prendre la quête, tuer les trois boss de Hache-Tripes, la rendre." }, en = { "Home, PvE weekly", "The card now says whether the quest is in your quest log, and explains it in 3 numbered steps." } },
   } },
@@ -81,8 +84,5 @@ ns.WHATSNEW = {
   { v = "1.0.0-beta.223", date = "2026-11-29", items = {
     { s = "fix", fr = { "Les rapports automatiques ne s'affichent plus dans le chat.", "Les parcours de donjon, les mesures de mémoire et les erreurs partent toujours en silence : plus de « Merci ! Ton rapport est parti... » à chaque sortie de donjon. Seuls les rapports que tu écris (bug, idée, erreur de quête) te remercient encore." }, en = { "Automatic reports (dungeon runs, memory, errors) no longer print a line in chat; only the reports you write still thank you.", "" } },
     { s = "chg", fr = { "Les parcours de donjon partiels sont marqués.", "Le rapport d'un donjon dit combien de boss du guide sont tombés (« 2/14 ») et ajoute « PARTIAL » sous la moitié : une EMP run des Profondeurs de Rochenoire n'est jamais lue comme l'ordre du donjon." }, en = { "Dungeon run reports say how many of the guide's bosses died and mark partial runs (an Emperor run of Blackrock Depths).", "" } },
-  } },
-  { v = "1.0.0-beta.222", date = "2026-11-25", items = {
-    { s = "fix", fr = { "An Earnest Proposition sous son numéro Forever 84160.", "Forever lui donne un autre numéro pour certaines classes : il est maintenant connu d'avance, et la quête compte aussi une fois rendue (rapport envoyé depuis le jeu)." }, en = { "An Earnest Proposition under Forever's number 84160 is known in advance, and counts once turned in.", "" } },
   } },
 }

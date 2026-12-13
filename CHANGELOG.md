@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.237] — 2026-12-13
+
+### Modifié / Changed
+- **Prépa raid, plus simple.** Deux onglets : Consommables et Enchantements. Un seul bouton en haut, « Acheter ce qui manque (N) », qui ouvre la fenêtre « Achats » avec tout (dans l'onglet Enchantements : les composants des enchantements manquants) ; les boutons « Acheter » de chaque ligne disparaissent. Les consommables sont rangés par moment, « Avant le pull » puis « En combat », une ligne par objet (l'effet est dans l'infobulle) ; ce que tu as déjà tient en une ligne « Déjà dans tes sacs », et « Situationnel » est replié.
+  *Raid prep, simpler: Consumables and Enchants tabs, one "Buy what's missing" button, consumables grouped before the pull / in combat, one line per item, what you hold folded, situational lines folded.*
+
 ## [1.0.0-beta.236] — 2026-12-13
 
 ### Modifié / Changed

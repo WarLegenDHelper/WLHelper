@@ -14,6 +14,18 @@ WP.RaidPrep = RP
 RP.DATA = RP.DATA or {}
 
 ns.AddEnglish({
+    ["Avant le pull"] = "Before the pull",
+    ["En combat"] = "In combat",
+    ["Situationnel"] = "Situational",
+    ["Situationnel (%d)"] = "Situational (%d)",
+    ["Déjà dans tes sacs : %s"] = "Already in your bags: %s",
+    ["Acheter ce qui manque (%d)"] = "Buy what's missing (%d)",
+    ["Acheter les composants (%d)"] = "Buy the materials (%d)",
+    ["Clic : afficher"] = "Click: show",
+    ["Clic : masquer"] = "Click: hide",
+    ["Ouvre la fenêtre « Achats » avec tout ce qui manque : pour chaque objet, « Voir le prix » puis « Acheter »."] =
+        "Opens the Purchases window with everything missing: for each item, See the price, then Buy.",
+    ["Les composants des enchantements manquants, dans la fenêtre « Achats »."] = "The materials of the missing enchants, in the Purchases window.",
     ["Prépa raid"] = "Raid prep",
     ["Prépa raid (%s)"] = "Raid prep (%s)",
     ["Consommables"] = "Consumables",
@@ -70,7 +82,7 @@ ns.AddEnglish({
 })
 
 local S, C = ns.S, ns.S and ns.S.C
-local INSET, ICON, ROW_H, ALT_H = 16, 22, 40, 34
+local INSET, ICON, ROW_H, ALT_H, TOG_H = 16, 20, 30, 28, 26
 
 -- the kinds of consumable, in the window's order, with their default amount for one raid
 RP.KINDS = {
@@ -483,6 +495,35 @@ function RP.Buy(list)
     elseif WP.Scan then WP.Scan.BuyQueue(list) end
 end
 
+-- when a line is used: "pre" before the pull (flask, elixirs, food, oil, scrolls, protection),
+-- "fight" during it (potions, runes, explosives), "situ" the optional or zero-amount lines
+local FIGHT = { potion = true, rune = true, explosive = true }
+function RP.Moment(line)
+    if line.g.opt or line.qty == 0 or line.kind == "other" then return "situ" end
+    return FIGHT[line.kind] and "fight" or "pre"
+end
+RP.MOMENTS = { { "pre", "Avant le pull" }, { "fight", "En combat" }, { "situ", "Situationnel" } }
+
+-- the materials of every missing enchant (its chosen one), merged
+function RP.EnchantsBuyList(spec)
+    local sum, order = {}, {}
+    for _, row in ipairs(RP.Enchants(spec)) do
+        if row.state == "missing" then
+            for _, it in ipairs(RP.EnchantBuyList(RP.EnchantPick(spec, row))) do
+                if not sum[it.id] then order[#order + 1] = it.id; sum[it.id] = 0 end
+                sum[it.id] = sum[it.id] + it.qty
+            end
+        end
+    end
+    local out = {}
+    for _, id in ipairs(order) do out[#out + 1] = { id = id, qty = sum[id] } end
+    return out
+end
+
+-- the window's tab: "cons" (consumables) or "ench" (enchants)
+function RP.Tab() return CharDB().tab == "ench" and "ench" or "cons" end
+function RP.SetTab(t) CharDB().tab = (t == "ench") and "ench" or nil end
+
 -- ---------------------------------------------------------------- window
 local win
 local open = {}           -- [line key] = true: its other choices shown
@@ -545,13 +586,13 @@ local function MakeLine(parent)
     r.more = CreateFrame("Button", nil, r)
     r.more.text = S.Text(r.more, S.F.meta, C.muted); r.more.text:SetPoint("RIGHT"); r.more.text:SetJustifyH("RIGHT")
     r.more:SetScript("OnClick", function() if r.line then open[r.line.key] = not open[r.line.key] or nil; RP.Fill() end end)
-    r.buy = S.Button(r, L("Acheter"), 72, 22, "secondary", function()
-        if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
-        if r.itemID then RP.Buy({ { id = r.itemID, qty = math.max(1, r.buyQty or 1) } }) end
-    end)
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
         local lines = {}
+        if self.line then
+            local fx = RP.Effect(self.line.g.fx or "")
+            if fx ~= "" then lines[#lines + 1] = fx end
+        end
         local p, src = RP.Price(self.itemID)
         if p then lines[#lines + 1] = string.format(L("Prix : %s (%s)"), S.Money(p), src or "?") end
         if self.alt then lines[#lines + 1] = L("Clic : choisir celui-ci") end
@@ -581,13 +622,8 @@ local function PaintLine(r, W, line, id, alt)
     r.icon:ClearAllPoints(); r.icon:SetPoint("LEFT", x, 0)
     S.Painted(r.icon, S.ItemIcon(id)); r.icon:SetAlpha(alt and 0.8 or 1)
     x = x + ICON + 8
-    -- right side: buy, price, count, choices
+    -- right side: price, count, choices
     local right = 8
-    r.buy:ClearAllPoints(); r.buy:SetPoint("RIGHT", -right, 0)
-    r.buyQty = alt and math.max(1, line.need) or line.need
-    local _, src = RP.Price(id)
-    r.buy:SetShown((alt or line.need > 0) and src ~= "absent")
-    right = right + 72 + 10
     local ptxt = PriceText(id)
     r.price:SetText(ptxt); r.price:SetWidth(96); r.price:ClearAllPoints(); r.price:SetPoint("RIGHT", -right, 0)
     right = right + 96 + 10
@@ -609,18 +645,16 @@ local function PaintLine(r, W, line, id, alt)
     local qc = S.QualityColor(id) or C.fg
     local name = ItemName(id) or ("#" .. id)
     if alt and id == line.pick then name = "✓ " .. name end
-    r.name:SetText(name); r.name:SetTextColor(qc[1], qc[2], qc[3])
-    r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", x, alt and -4 or -5)
-    local fx = RP.Effect(line.g.fx or "")
     local tags = {}
     if not alt then
         if line.g.note then tags[#tags + 1] = RP.Effect(line.g.note) end
         if line.g.any and #line.g.items > 1 then tags[#tags + 1] = L("le moins cher") end
         if line.g.opt then tags[#tags + 1] = L("optionnel") end
     elseif id == line.g.items[1] and not line.g.any then tags[#tags + 1] = L("conseillé") end
-    local sub = fx
-    if #tags > 0 then sub = (sub ~= "" and (sub .. "  ·  ") or "") .. Colored(table.concat(tags, " · "), C.gold) end
-    r.fx:SetText(sub); r.fx:SetWidth(textW); r.fx:ClearAllPoints(); r.fx:SetPoint("TOPLEFT", x, alt and -18 or -21)
+    if #tags > 0 then name = name .. "  " .. Colored(table.concat(tags, " · "), C.gold) end
+    r.name:SetText(name); r.name:SetTextColor(qc[1], qc[2], qc[3])
+    r.name:SetWidth(textW); r.name:ClearAllPoints(); r.name:SetPoint("LEFT", x, 0)
+    r.fx:Hide()
 end
 
 local function MakeEnchant(parent)
@@ -636,12 +670,6 @@ local function MakeEnchant(parent)
     r.more = CreateFrame("Button", nil, r)
     r.more.text = S.Text(r.more, S.F.meta, C.muted); r.more.text:SetPoint("RIGHT"); r.more.text:SetJustifyH("RIGHT")
     r.more:SetScript("OnClick", function() if r.okey then open[r.okey] = not open[r.okey] or nil; RP.Fill() end end)
-    r.buy = S.Button(r, L("Acheter"), 96, 22, "secondary", function()
-        if not WP.AuctionHouseOpen or not WP.AuctionHouseOpen() then WP.Print(L("Ouvre l'hôtel des ventes d'abord."), true); return end
-        local list = RP.EnchantBuyList(r.e)
-        if #list == 0 then WP.Print(L("Tu as déjà tous les composants.")); return end
-        RP.Buy(list)
-    end)
     r:SetScript("OnEnter", function(self)
         self.hl:Show()
         local e = self.e
@@ -706,10 +734,6 @@ local function PaintEnchant(r, W, row, e, alt, spec)
     r.slot:SetShown(not alt)
     r.slot:SetText(row.label); r.slot:ClearAllPoints(); r.slot:SetPoint("LEFT", 8, 0); r.slot:SetWidth(88)
     local right = 8
-    r.buy:ClearAllPoints(); r.buy:SetPoint("RIGHT", -right, 0)
-    local need = row.state == "missing" or row.state == "other" or alt
-    r.buy:SetShown(need and RP.Reagents(e) ~= nil)
-    right = right + 96 + 10
     r.cost:SetText(CostText(e)); r.cost:SetWidth(110); r.cost:ClearAllPoints(); r.cost:SetPoint("RIGHT", -right, 0)
     right = right + 110 + 10
     if alt then r.state:Hide()
@@ -747,6 +771,43 @@ local function Header(child, text, count, y, W)
     return y + 32 + 4
 end
 
+-- a thin row that folds or unfolds a part of the list ("Déjà dans tes sacs : ...", "Situationnel (3)")
+local function MakeToggle(parent)
+    local r = CreateFrame("Button", nil, parent)
+    r.hl = S.Solid(r, "BACKGROUND", C.hoverFill); r.hl:SetAllPoints(); r.hl:Hide()
+    r.text = S.Text(r, S.F.meta, C.muted); r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
+    r.text:SetPoint("LEFT", 8, 0); r.text:SetPoint("RIGHT", -8, 0)
+    r:SetScript("OnClick", function(self) if self.okey then open[self.okey] = not open[self.okey] or nil; RP.Fill() end end)
+    r:SetScript("OnEnter", function(self)
+        self.hl:Show()
+        S.Tip(self, { open[self.okey] and L("Clic : masquer") or L("Clic : afficher") })
+    end)
+    r:SetScript("OnLeave", function(self) self.hl:Hide(); S.HideTip() end)
+    return r
+end
+local function Toggle(child, okey, text, y, W)
+    local r = Take("toggles", MakeToggle, child)
+    r.okey = okey
+    r.text:SetText(text .. (open[okey] and " «" or " »"))
+    r:SetSize(W, TOG_H); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+    return y + TOG_H + 2
+end
+local function DrawLine(child, l, y, W)
+    local r = Take("lines", MakeLine, child)
+    PaintLine(r, W, l, l.pick, false)
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+    y = y + ROW_H + 2
+    if open[l.key] then
+        for _, id in ipairs(l.g.items) do
+            local ar = Take("lines", MakeLine, child)
+            PaintLine(ar, W, l, id, true)
+            ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
+            y = y + ALT_H + 2
+        end
+    end
+    return y
+end
+
 function RP.Fill()
     if not (win and win:IsShown()) then return end
     for _, p in pairs(pools) do for i = 1, #p do p[i]:Hide() end; p.n = 0 end
@@ -777,37 +838,48 @@ function RP.Fill()
     local sub = #ench > 0 and string.format(L("%d/%d enchantements faits"), done, #ench) or ""
     if ecost > 0 then sub = sub .. "  ·  " .. string.format(L("composants des manquants : ~%s"), S.Money(ecost) .. (eunk and " +?" or "")) end
     win.countSub:SetText(sub)
-    if d then
-        y = Header(child, L("Consommables"), #lines, y, W)
-        for _, l in ipairs(lines) do
-            local r = Take("lines", MakeLine, child)
-            PaintLine(r, W, l, l.pick, false)
-            r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
-            y = y + ROW_H + 2
-            if open[l.key] then
-                for _, id in ipairs(l.g.items) do
-                    local ar = Take("lines", MakeLine, child)
-                    PaintLine(ar, W, l, id, true)
-                    ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
-                    y = y + ALT_H + 2
+    local tab = RP.Tab()
+    win.missingCons, win.missingEnch = missing, #ench - done
+    if d and tab == "cons" then
+        -- by moment; what you already hold folds into one line per moment; "Situationnel" folded
+        local groups = { pre = {}, fight = {}, situ = {} }
+        for _, l in ipairs(lines) do local g = groups[RP.Moment(l)]; g[#g + 1] = l end
+        for _, m in ipairs(RP.MOMENTS) do
+            local list = groups[m[1]]
+            if #list > 0 then
+                if m[1] == "situ" then
+                    y = y + 6
+                    y = Toggle(child, "situ", string.format(L("Situationnel (%d)"), #list), y, W)
+                    if open.situ then for _, l in ipairs(list) do y = DrawLine(child, l, y, W) end end
+                else
+                    y = Header(child, L(m[2]), #list, y, W)
+                    local ready = {}
+                    for _, l in ipairs(list) do
+                        if l.need > 0 then y = DrawLine(child, l, y, W) else ready[#ready + 1] = l end
+                    end
+                    if #ready > 0 then
+                        local names = {}
+                        for _, l in ipairs(ready) do names[#names + 1] = L((KIND[l.kind] or KIND.other).label) end
+                        local rk = "ready#" .. m[1]
+                        y = Toggle(child, rk, Colored(string.format(L("Déjà dans tes sacs : %s"), table.concat(names, ", ")), C.ok), y, W)
+                        if open[rk] then for _, l in ipairs(ready) do y = DrawLine(child, l, y, W) end end
+                    end
+                    y = y + 10
                 end
             end
         end
-        y = y + 12
-        if #ench > 0 then
-            y = Header(child, L("Enchantements"), #ench, y, W)
-            for _, row in ipairs(ench) do
-                local r = Take("ench", MakeEnchant, child)
-                PaintEnchant(r, W, row, RP.EnchantPick(spec, row), false, spec)
-                r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
-                y = y + EROW_H + 2
-                if open["ench#" .. row.slot] then
-                    for _, e in ipairs(row.list) do
-                        local ar = Take("ench", MakeEnchant, child)
-                        PaintEnchant(ar, W, row, e, true, spec)
-                        ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
-                        y = y + EALT_H + 2
-                    end
+    elseif d then
+        for _, row in ipairs(ench) do
+            local r = Take("ench", MakeEnchant, child)
+            PaintEnchant(r, W, row, RP.EnchantPick(spec, row), false, spec)
+            r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+            y = y + EROW_H + 2
+            if open["ench#" .. row.slot] then
+                for _, e in ipairs(row.list) do
+                    local ar = Take("ench", MakeEnchant, child)
+                    PaintEnchant(ar, W, row, e, true, spec)
+                    ar:ClearAllPoints(); ar:SetPoint("TOPLEFT", 0, -y)
+                    y = y + EALT_H + 2
                 end
             end
         end
@@ -815,14 +887,16 @@ function RP.Fill()
     win.empty:SetShown(not d)
     local date = d and d.date or ""
     win.introText = string.format(L("Source : guides « Enchants & Consumables » de Wowhead (WoW Forever), %s. Prix : scan de l'HV de WL Helper, sinon Auctionator ou TSM."), date)
-        .. "\n" .. L("Achat dans la fenêtre « Achats », objet par objet : « Voir le prix », puis « Acheter ».")
     win.listH = y
     -- buttons
     local ahOpen = WP.AuctionHouseOpen and WP.AuctionHouseOpen()
     local busy = WP.Scan and WP.Scan.Busy and WP.Scan.Busy()
     win.scan:SetText(busy and L("Arrêter le scan") or L("Scanner les prix"))
     win.scan:SetEnabled(ahOpen and true or false)
-    win.buyAll:SetEnabled(ahOpen and missing > 0 and true or false)
+    local n = tab == "cons" and #RP.BuyList(spec) or (d and #RP.EnchantsBuyList(spec) or 0)
+    win.buyAll:SetText(string.format(L(tab == "cons" and "Acheter ce qui manque (%d)" or "Acheter les composants (%d)"), n))
+    win.buyAll.count = n
+    win.buyAll:SetEnabled(ahOpen and n > 0 and true or false)
     win.Layout()
 end
 
@@ -851,11 +925,23 @@ local function Build()
         RP.Fill()
     end)
     win.scan:SetDisabledReason(L("Ouvre l'hôtel des ventes d'abord."))
-    win.buyAll = S.Button(win, L("Tout acheter"), 130, 28, "primary", function()
-        local list = RP.BuyList(RP.SpecKey())
+    win.buyAll = S.Button(win, L("Tout acheter"), 230, 28, "primary", function()
+        local spec = RP.SpecKey()
+        local list = RP.Tab() == "cons" and RP.BuyList(spec) or RP.EnchantsBuyList(spec)
         if #list == 0 then WP.Print(L("Rien à acheter : tu as tout.")); return end
         RP.Buy(list)
     end)
+    if win.buyAll.HookScript then
+        win.buyAll:HookScript("OnEnter", function(self)
+            S.Tip(self, { RP.Tab() == "cons" and L("Ouvre la fenêtre « Achats » avec tout ce qui manque : pour chaque objet, « Voir le prix » puis « Acheter ».")
+                or L("Les composants des enchantements manquants, dans la fenêtre « Achats ».") })
+        end)
+        win.buyAll:HookScript("OnLeave", S.HideTip)
+    end
+    win.tabs = S.Tabs(win, { { "cons", L("Consommables") }, { "ench", L("Enchantements") } },
+        function() return RP.Tab() end,
+        function(t) RP.SetTab(t); if win.list.ScrollTo then win.list:ScrollTo(0, true) end; RP.Fill() end,
+        function(k) if k == "cons" then return win.missingCons or 0 end return win.missingEnch or 0 end)
     win.buyAll:SetDisabledReason(L("Ouvre l'hôtel des ventes d'abord."))
     win.intro = S.Text(win, S.F.meta, C.muted); win.intro:SetJustifyH("LEFT"); win.intro:SetJustifyV("TOP")
     win.list = S.ScrollArea(win)
@@ -874,6 +960,10 @@ local function Build()
         win.raidLabel:ClearAllPoints(); win.raidLabel:SetPoint("LEFT", win.spec, "RIGHT", 20, 0)
         win.raid:ClearAllPoints(); win.raid:SetPoint("LEFT", win.raidLabel, "RIGHT", 8, 0)
         y = y + 28 + 10
+        win.tabs:ClearAllPoints(); win.tabs:SetPoint("TOPLEFT", 0, -y); win.tabs:SetPoint("TOPRIGHT", 0, -y)
+        if win.tabs.Update then win.tabs:Update() end
+        if win.tabs.Paint then win.tabs:Paint() end
+        y = y + (S.TABS_H or 32) + 8
         win.intro:SetText(win.introText or "")
         win.intro:ClearAllPoints(); win.intro:SetPoint("TOPLEFT", INSET, -y)
         y = y + S.FitText(win.intro, 0, W, win) + 8
