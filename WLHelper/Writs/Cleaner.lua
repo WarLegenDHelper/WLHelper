@@ -14,6 +14,9 @@ local WP = ns.WP
 local L = ns.L
 
 ns.AddEnglish({
+    ["Préparation de la liste..."] = "Getting the list ready...",
+    ["WL Helper lit les quêtes du jeu pour savoir quels objets servent encore. Quelques secondes."] =
+        "WL Helper is reading the game's quests to know which items are still needed. A few seconds.",
     -- reasons under the "À détruire toi-même" header: they say why, not the header again
     ["Objet rare : le jeu demande une confirmation écrite"] = "Rare item: the game asks for a typed confirmation",
     ["Une quête de ton journal est inconnue : elle en a peut-être besoin"] = "A quest in your log is unknown: it may still need it",
@@ -156,50 +159,65 @@ local KEEP = {
 local LINKS = { [12534] = { 4867 }, [12730] = { 4867 } }
 
 local needBy, starter
-local function BuildIndex()
-    if needBy then return end
+-- Built in slices (a few ms each, after login, out of combat): every quest of the game in one go
+-- made the game stop the script on slower machines ("script ran too long", report of 2026-12-05).
+-- needBy stays nil until the whole index is there; RP.indexing says it is on its way.
+local bNeed, bStart, bIds, bCur
+local SLICE_MS = 4
+local function IndexQuest(lib, qid)
+    local q = safe(lib.Get, "quest", qid)
+    if not q then return end
+    local seen = {}
+    local function add(item)
+        if item and not seen[item] then
+            seen[item] = true
+            local list = bNeed[item]
+            if not list then list = {}; bNeed[item] = list end
+            list[#list + 1] = { id = qid, name = q.name, side = q.side or 0, classes = q.classes or 0,
+                                repeatable = q.repeatable == true, level = q.level }
+        end
+    end
+    for _, o in ipairs(q.objectives or {}) do
+        if o.kind == "item" then add(o.target) end
+    end
+    for _, s in ipairs(q.start or {}) do
+        if s.kind == "item" and s.id then bStart[s.id] = true; add(s.id) end
+    end
+    if lib.Steps then
+        for _, st in ipairs(safe(lib.Steps, qid) or {}) do
+            if st.targetKind == "item" then add(st.target) end
+        end
+    end
+end
+-- goes on with the index for about budgetMs (all of it when the game gives no clock); true once done
+local function BuildIndex(budgetMs)
+    if needBy then return true end
     local lib = Lib()
     -- LibForeverData off: no index, asked again on the next scan (never an empty one kept for good)
-    if not lib then return end
-    needBy, starter = {}, {}
-    local ids = safe(lib.Ids, "quest") or {}
-    for _, qid in ipairs(ids) do
-        local q = safe(lib.Get, "quest", qid)
-        if q then
-            local seen = {}
-            local function add(item)
-                if item and not seen[item] then
-                    seen[item] = true
-                    local list = needBy[item]
-                    if not list then list = {}; needBy[item] = list end
-                    list[#list + 1] = { id = qid, name = q.name, side = q.side or 0, classes = q.classes or 0,
-                                        repeatable = q.repeatable == true, level = q.level }
-                end
-            end
-            for _, o in ipairs(q.objectives or {}) do
-                if o.kind == "item" then add(o.target) end
-            end
-            for _, s in ipairs(q.start or {}) do
-                if s.kind == "item" and s.id then starter[s.id] = true; add(s.id) end
-            end
-            if lib.Steps then
-                for _, st in ipairs(safe(lib.Steps, qid) or {}) do
-                    if st.targetKind == "item" then add(st.target) end
-                end
-            end
-        end
+    if not lib then return false end
+    if not bIds then bNeed, bStart, bIds, bCur = {}, {}, safe(lib.Ids, "quest") or {}, 1 end
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    while bCur <= #bIds do
+        IndexQuest(lib, bIds[bCur])
+        bCur = bCur + 1
+        if t0 and budgetMs and bCur % 25 == 0 and clock() - t0 > budgetMs then return false end
     end
     for item, qids in pairs(LINKS) do
         for _, qid in ipairs(qids) do
             local q = safe(lib.Get, "quest", qid)
             if q then
-                local list = needBy[item] or {}
-                needBy[item] = list
+                local list = bNeed[item] or {}
+                bNeed[item] = list
                 list[#list + 1] = { id = qid, name = q.name, side = q.side or 0, classes = q.classes or 0 }
             end
         end
     end
+    needBy, starter = bNeed, bStart
+    bNeed, bStart, bIds, bCur = nil, nil, nil, nil
+    return true
 end
+local function Indexing() return not needBy and bIds ~= nil end
 
 -- A quest of the other faction or another class will never need the item.
 local function Eligible(q)
@@ -341,7 +359,12 @@ local function Scan()
         entries, dirty = {}, false
         return entries
     end
-    BuildIndex()
+    if not BuildIndex(15) and Indexing() then
+        -- the index is still being built (in the background): nothing listed yet, asked again soon
+        noData = false
+        entries, dirty = {}, true
+        return entries
+    end
     noData = not needBy
     if noData then
         -- without LibForeverData nothing tells a useless item from a key or a summon: list nothing
@@ -667,7 +690,9 @@ Refresh = function(rescan)
     win.listH = y
     win.list:SetShown(#entries > 0)
     if #entries == 0 then
-        if noData then
+        if Indexing() then
+            win.empty:Set("bag", L("Préparation de la liste..."), L("WL Helper lit les quêtes du jeu pour savoir quels objets servent encore. Quelques secondes."))
+        elseif noData then
             win.empty:Set("bag", L("Les données de quêtes sont désactivées"),
                 L("Active « WL Helper - Forever data » dans la liste des addons (bouton AddOns de l'écran des personnages), puis recharge. Il est livré avec WL Helper : mets WL Helper à jour s'il n'y est pas. Sans ces données, Sacs ne sait pas quels objets ne servent plus."))
         else
@@ -789,6 +814,25 @@ local function Announce(force)
     end
 end
 
+-- the index, built in slices from a few seconds after login (out of combat); the window refreshes
+-- when it is done
+do
+    local function Step()
+        if needBy or not Lib() then return end
+        if not (InCombatLockdown and InCombatLockdown()) and BuildIndex(SLICE_MS) then
+            dirty = true
+            if win and win:IsShown() and Refresh then Refresh(true) end
+            return
+        end
+        C_Timer.After(0.1, Step)
+    end
+    local lf = CreateFrame("Frame")
+    lf:RegisterEvent("PLAYER_LOGIN")
+    lf:SetScript("OnEvent", function()
+        if C_Timer and C_Timer.After then C_Timer.After(5, Step) end
+    end)
+end
+
 local pending = false
 local ev = CreateFrame("Frame")
 pcall(ev.RegisterEvent, ev, "BAG_UPDATE_DELAYED")
@@ -837,6 +881,9 @@ WP.Cleaner = {
     -- Every row the window lists, by hand ones included (for the tests).
     _Entries = function() if dirty then Scan() end return entries end,
     _NoData = function() return noData end,
+    _Indexing = function() return Indexing() end,
+    _IndexReady = function() return needBy ~= nil end,
+    _BuildIndex = function(ms) return BuildIndex(ms) end,
     -- How many items the window offers (for the home page and the minimap tooltip).
     Count = function()
         if not WP.ModuleOn("bags") then return 0 end

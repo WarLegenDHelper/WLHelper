@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.238", date = "2026-12-13", items = {
+    { s = "fix", fr = { "Sacs : plus de « script ran too long ».", "Pour savoir quels objets servent encore, Sacs lisait toutes les quêtes du jeu d'un coup, la première fois que l'accueil ou la minicarte demandait le compte : sur une machine lente, le jeu coupait le script. La liste se prépare maintenant en petites tranches, en arrière-plan, quelques secondes après la connexion (jamais en combat) ; si tu ouvres Sacs avant, il affiche « Préparation de la liste... » puis se remplit tout seul." }, en = { "Bags", "The quest index is built in small slices in the background after login, instead of all at once (which made slower machines stop the script)." } },
+  } },
   { v = "1.0.0-beta.237", date = "2026-12-13", items = {
     { s = "chg", fr = { "Prépa raid, plus simple.", "Deux onglets : Consommables et Enchantements. Un seul bouton en haut, « Acheter ce qui manque (N) », qui ouvre la fenêtre « Achats » avec tout (dans l'onglet Enchantements : les composants des enchantements manquants) ; les boutons « Acheter » de chaque ligne disparaissent. Les consommables sont rangés par moment, « Avant le pull » puis « En combat », une ligne par objet (l'effet est dans l'infobulle) ; ce que tu as déjà tient en une ligne « Déjà dans tes sacs », et « Situationnel » est replié." }, en = { "Raid prep, simpler", "Consumables and Enchants tabs, one \"Buy what's missing\" button, consumables grouped before the pull / in combat, one line per item, what you hold folded, situational lines folded." } },
   } },
@@ -80,9 +83,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.224", date = "2026-11-30", items = {
     { s = "add", fr = { "Les données de quêtes sont livrées avec WL Helper.", "LibForeverData (la base de quêtes de Polestar, dont la fenêtre Sacs a besoin) arrive maintenant avec WL Helper, sous le nom « WL Helper - Forever data » : plus besoin de la chercher ni de l'installer à part. Elle est mise à jour à chaque version de WL Helper (ici 2026.11.2). Si tu as déjà LibForeverData ou Polestar, la copie la plus récente est utilisée." }, en = { "LibForeverData now ships with WL Helper as \"WL Helper - Forever data\", refreshed at each release (2026.11.2 here); with Polestar or LibForeverData installed too, the newest copy is used.", "" } },
-  } },
-  { v = "1.0.0-beta.223", date = "2026-11-29", items = {
-    { s = "fix", fr = { "Les rapports automatiques ne s'affichent plus dans le chat.", "Les parcours de donjon, les mesures de mémoire et les erreurs partent toujours en silence : plus de « Merci ! Ton rapport est parti... » à chaque sortie de donjon. Seuls les rapports que tu écris (bug, idée, erreur de quête) te remercient encore." }, en = { "Automatic reports (dungeon runs, memory, errors) no longer print a line in chat; only the reports you write still thank you.", "" } },
-    { s = "chg", fr = { "Les parcours de donjon partiels sont marqués.", "Le rapport d'un donjon dit combien de boss du guide sont tombés (« 2/14 ») et ajoute « PARTIAL » sous la moitié : une EMP run des Profondeurs de Rochenoire n'est jamais lue comme l'ordre du donjon." }, en = { "Dungeon run reports say how many of the guide's bosses died and mark partial runs (an Emperor run of Blackrock Depths).", "" } },
   } },
 }

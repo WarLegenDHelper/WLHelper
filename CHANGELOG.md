@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.238] — 2026-12-13
+
+### Corrigé / Fixed
+- **Sacs : plus de « script ran too long ».** Pour savoir quels objets servent encore, Sacs lisait toutes les quêtes du jeu d'un coup, la première fois que l'accueil ou la minicarte demandait le compte : sur une machine lente, le jeu coupait le script. La liste se prépare maintenant en petites tranches, en arrière-plan, quelques secondes après la connexion (jamais en combat) ; si tu ouvres Sacs avant, il affiche « Préparation de la liste... » puis se remplit tout seul.
+  *Bags: the quest index is built in small slices in the background after login, instead of all at once (which made slower machines stop the script).*
+
 ## [1.0.0-beta.237] — 2026-12-13
 
 ### Modifié / Changed
