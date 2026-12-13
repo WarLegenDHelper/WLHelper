@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.235] — 2026-12-13
+
+### Corrigé / Fixed
+- **Recherche de groupe du jeu : les onglets WL Helper suivent tes modules.** Les deux onglets de WL Helper sur le côté de la fenêtre du jeu (l'œil : « Trouver un groupe » ; l'enclume : « Commandes d'artisanat ») restaient affichés même quand le module Groupes ou Commandes était éteint. Ils disparaissent maintenant avec leur module, tout de suite, et l'autre remonte à sa place.
+  *The game's Group Finder: WL Helper's two side tabs (Find a group, Crafting orders) now hide with their module (Groups, Orders) at once, instead of staying on screen.*
+
 ## [1.0.0-beta.234] — 2026-12-11
 
 ### Corrigé / Fixed

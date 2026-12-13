@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.235", date = "2026-12-13", items = {
+    { s = "fix", fr = { "Recherche de groupe du jeu : les onglets WL Helper suivent tes modules.", "Les deux onglets de WL Helper sur le côté de la fenêtre du jeu (l'œil : « Trouver un groupe » ; l'enclume : « Commandes d'artisanat ») restaient affichés même quand le module Groupes ou Commandes était éteint. Ils disparaissent maintenant avec leur module, tout de suite, et l'autre remonte à sa place." }, en = { "The game's Group Finder", "WL Helper's two side tabs (Find a group, Crafting orders) now hide with their module (Groups, Orders) at once, instead of staying on screen." } },
+  } },
   { v = "1.0.0-beta.234", date = "2026-12-11", items = {
     { s = "fix", fr = { "Fenêtre « Achats » : elle restait bloquée sur « Demande du prix... »", ", sans jamais rien acheter. Sur Forever, le jeu ne donne le prix d'un achat que si la demande vient d'un clic du joueur." }, en = { "", "" } },
     { s = "fix", fr = { "", "Chaque objet se fait maintenant en deux clics sur le même bouton : « Voir le prix (~30 po 99) », puis « Acheter : 30 po 99 ». L'objet suivant s'affiche tout seul." }, en = { "", "" } },
@@ -81,8 +84,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.221", date = "2026-11-25", items = {
     { s = "add", fr = { "Sacs : une catégorie « Anciennes quêtes (peu d'XP) ».", "Les objets d'une quête grise pour toi que tu n'as jamais faite (Investigate the Alchemist Shop, The Corrupter...) y sont listés, décochés : coche ceux que tu ne feras jamais. Les objets qui lancent une quête grise y vont aussi ; ceux d'une quête de ton niveau restent gardés." }, en = { "Bags", "A new \"Old quests (little XP)\" group lists, unticked, the items of grey quests you never did, and items that start one." } },
-  } },
-  { v = "1.0.0-beta.220", date = "2026-11-25", items = {
-    { s = "fix", fr = { "Sacs : un objet qu'une de tes quêtes pas encore faites demande n'est plus listé.", "Le Sceau d'ascension sans ornement (pour la clé du Pic Rochenoire supérieur) apparaissait sous « À vérifier » avec « Peut servir à une quête suivante » : il est maintenant gardé, sans être proposé." }, en = { "Bags", "An item a quest of yours not done yet needs (the Unadorned Seal of Ascension, for the Upper Blackrock Spire key) is no longer listed." } },
   } },
 }

@@ -23,18 +23,25 @@ local DEFS = {
 local tabs = {}
 
 -- under the last side tab there: LFG Forever's when it has one, else the game's Who tab; each of
--- ours under the one before
+-- ours under the one before. A tab whose module is switched off (Settings > General > Modules)
+-- is hidden, and the next one moves up.
 local function Anchor()
     local parent = _G.LFGParentFrame
     if not parent then return end
     local above = _G.LFGForeverBlizzardTab or parent.WhoListingTab
+    local on = WP.ModuleOn or function() return true end
     for _, t in ipairs(tabs) do
-        if not above then return end
-        t:ClearAllPoints()
-        t:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
-        above = t
+        if not on(t.wlModule) then
+            t:Hide()
+        elseif above then
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
+            t:Show()
+            above = t
+        end
     end
 end
+WP.AnchorLFGTabs = Anchor
 
 local function Open(def)
     local off = WP.ModuleOff or function() return false end
@@ -51,6 +58,7 @@ local function Build()
         local ok, t = pcall(CreateFrame, "Frame", def[1], _G.LFGParentFrame, "LargeSideTabButtonTemplate")
         if ok and t then
             tabs[#tabs + 1] = t
+            t.wlModule = def[4]
             if t.Icon then
                 t.Icon:SetTexture(def[2] or root.LOGO or ("Interface\\AddOns\\" .. ADDON .. "\\Media\\Logo64"))
                 t.Icon:SetSize(30, 30)
@@ -66,13 +74,17 @@ local function Build()
                 t:SetScript("OnMouseUp", function(_, button) if button == "LeftButton" then Open(def) end end)
             end
             -- LFG Forever may build its tab after ours: placed again each time the window shows
-            t:HookScript("OnShow", Anchor)
+            t:HookScript("OnShow", function() Anchor() end)
         end
     end
     Anchor()
 end
 WP.LFGTab = function(k) return tabs[k or 1] end
 WP.BuildLFGTab = Build
+-- a module switched on or off: the tabs follow at once
+if WP.SetModule and hooksecurefunc then
+    hooksecurefunc(WP, "SetModule", function() pcall(Anchor) end)
+end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
