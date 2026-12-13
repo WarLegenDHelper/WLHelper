@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.236] — 2026-12-13
+
+### Modifié / Changed
+- **Accueil, hebdo PvE : tu vois si la quête est dans ton journal.** La carte dit « Pas dans ton journal : prends-la chez Pix Xizzix », « Dans ton journal : 1 objet sur 3 », « Dans ton journal : les 3 objets sont là, rends-la » ou « Faite cette semaine : rien à faire avant le reset ». L'explication tient en 3 étapes numérotées : prendre la quête, tuer les trois boss de Hache-Tripes, la rendre.
+  *Home, PvE weekly: the card now says whether the quest is in your quest log, and explains it in 3 numbered steps.*
+
 ## [1.0.0-beta.235] — 2026-12-13
 
 ### Corrigé / Fixed

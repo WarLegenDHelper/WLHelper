@@ -212,17 +212,17 @@ ns.AddEnglish({
     ["Où"] = "Where",
     ["Rapporte"] = "Reward",
     ["Quête"] = "Quest",
-    ["À faire cette semaine"] = "To do this week",
-    ["Faite cette semaine"] = "Done this week",
+    ["Pas dans ton journal : prends-la chez Pix Xizzix"] = "Not in your quest log: pick it up from Pix Xizzix",
+    ["Faite cette semaine : rien à faire avant le reset"] = "Done this week: nothing to do until the reset",
     ["Dès le niveau 60"] = "From level 60",
-    ["En cours : %d objet sur %d"] = "In progress: %d of %d items",
-    ["En cours : %d objets sur %d"] = "In progress: %d of %d items",
-    ["Les 3 objets sont là : rends la quête"] = "All 3 items found: turn the quest in",
-    ["Un objet du dernier boss de chaque aile de Hache-Tripes : Alzzin (Est), Tortheldrin (Ouest), le roi Gordok (Nord)."] =
-        "One item from the last boss of each Dire Maul wing: Alzzin (East), Tortheldrin (West), King Gordok (North).",
-    ["Pix Xizzix, Baie-du-Butin, puis Hache-Tripes"] = "Pix Xizzix, Booty Bay, then Dire Maul",
+    ["Dans ton journal : %d objet sur %d"] = "In your quest log: %d of %d items",
+    ["Dans ton journal : %d objets sur %d"] = "In your quest log: %d of %d items",
+    ["Dans ton journal : les 3 objets sont là, rends-la"] = "In your quest log: all 3 items found, turn it in",
+    ["Prends la quête chez Pix Xizzix, à Baie-du-Butin."] = "Pick up the quest from Pix Xizzix, in Booty Bay.",
+    ["À Hache-Tripes, tue le dernier boss de chaque aile : Alzzin (Est), Tortheldrin (Ouest), le roi Gordok (Nord). Chacun lâche un objet de la quête."] =
+        "In Dire Maul, kill the last boss of each wing: Alzzin (East), Tortheldrin (West), King Gordok (North). Each drops one quest item.",
+    ["Rends-la à Pix Xizzix : un sac avec un objet en or qui se vend 10 à 100 po."] = "Turn it in to Pix Xizzix: a satchel with a gold item that sells for 10 to 100 gold.",
     ["Baie-du-Butin"] = "Booty Bay",
-    ["Un sac de l'Undermine : un objet en or qui se vend 10 à 100 po"] = "An Undermine Satchel: a gold item that sells for 10 to 100 gold",
     ["Voir le guide"] = "See the guide",
     ["Clic : le guide de l'hebdo, étape par étape"] = "Click: the weekly's guide, step by step",
     ["Clic : la flèche du GPS t'emmène à Pix Xizzix"] = "Click: the GPS arrow takes you to Pix Xizzix",
@@ -1177,19 +1177,19 @@ local function WeekPvE(Away)
     local level = UnitLevel and UnitLevel("player") or 0
     local state, color
     local done, n = QuestProgress(WEEKLY_Q)
-    if QuestDone(WEEKLY_Q) then state, color = L("Faite cette semaine"), C.ok
+    if QuestDone(WEEKLY_Q) then state, color = L("Faite cette semaine : rien à faire avant le reset"), C.ok
     elseif done then
-        if n > 0 and done >= n then state, color = L("Les 3 objets sont là : rends la quête"), C.ok
-        else state, color = string.format(L(done == 1 and "En cours : %d objet sur %d" or "En cours : %d objets sur %d"), done, n > 0 and n or 3), C.gold end
+        if n > 0 and done >= n then state, color = L("Dans ton journal : les 3 objets sont là, rends-la"), C.ok
+        else state, color = string.format(L(done == 1 and "Dans ton journal : %d objet sur %d" or "Dans ton journal : %d objets sur %d"), done, n > 0 and n or 3), C.gold end
     elseif level < 60 then state, color = L("Dès le niveau 60"), C.muted
-    else state, color = L("À faire cette semaine"), C.gold end
+    else state, color = L("Pas dans ton journal : prends-la chez Pix Xizzix"), C.gold end
     local guide = root.D and root.D[WEEKLY_GUIDE] and (root.ShowOverview or root.ShowSummary)
     w:Set({ icon = "Interface\\Icons\\INV_Misc_Bag_10_Black", kicker = L("Hebdo PvE"), title = L("Sac de l'Undermine"),
         state = state, color = color,
         facts = {
-            { L("Quoi"), L("Un objet du dernier boss de chaque aile de Hache-Tripes : Alzzin (Est), Tortheldrin (Ouest), le roi Gordok (Nord).") },
-            { L("Où"), L("Pix Xizzix, Baie-du-Butin, puis Hache-Tripes") },
-            { L("Rapporte"), L("Un sac de l'Undermine : un objet en or qui se vend 10 à 100 po") },
+            { "1", L("Prends la quête chez Pix Xizzix, à Baie-du-Butin.") },
+            { "2", L("À Hache-Tripes, tue le dernier boss de chaque aile : Alzzin (Est), Tortheldrin (Ouest), le roi Gordok (Nord). Chacun lâche un objet de la quête.") },
+            { "3", L("Rends-la à Pix Xizzix : un sac avec un objet en or qui se vend 10 à 100 po.") },
         },
         go = (WP.GoTo and WP.GoTo.Go) and { label = L("Y aller"), tip = { L("Y aller"), L("Clic : la flèche du GPS t'emmène à Pix Xizzix") },
             fn = function()

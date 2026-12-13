@@ -2,6 +2,9 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.236", date = "2026-12-13", items = {
+    { s = "chg", fr = { "Accueil, hebdo PvE : tu vois si la quête est dans ton journal.", "La carte dit « Pas dans ton journal : prends-la chez Pix Xizzix », « Dans ton journal : 1 objet sur 3 », « Dans ton journal : les 3 objets sont là, rends-la » ou « Faite cette semaine : rien à faire avant le reset ». L'explication tient en 3 étapes numérotées : prendre la quête, tuer les trois boss de Hache-Tripes, la rendre." }, en = { "Home, PvE weekly", "The card now says whether the quest is in your quest log, and explains it in 3 numbered steps." } },
+  } },
   { v = "1.0.0-beta.235", date = "2026-12-13", items = {
     { s = "fix", fr = { "Recherche de groupe du jeu : les onglets WL Helper suivent tes modules.", "Les deux onglets de WL Helper sur le côté de la fenêtre du jeu (l'œil : « Trouver un groupe » ; l'enclume : « Commandes d'artisanat ») restaient affichés même quand le module Groupes ou Commandes était éteint. Ils disparaissent maintenant avec leur module, tout de suite, et l'autre remonte à sa place." }, en = { "The game's Group Finder", "WL Helper's two side tabs (Find a group, Crafting orders) now hide with their module (Groups, Orders) at once, instead of staying on screen." } },
   } },
@@ -81,8 +84,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.222", date = "2026-11-25", items = {
     { s = "fix", fr = { "An Earnest Proposition sous son numéro Forever 84160.", "Forever lui donne un autre numéro pour certaines classes : il est maintenant connu d'avance, et la quête compte aussi une fois rendue (rapport envoyé depuis le jeu)." }, en = { "An Earnest Proposition under Forever's number 84160 is known in advance, and counts once turned in.", "" } },
-  } },
-  { v = "1.0.0-beta.221", date = "2026-11-25", items = {
-    { s = "add", fr = { "Sacs : une catégorie « Anciennes quêtes (peu d'XP) ».", "Les objets d'une quête grise pour toi que tu n'as jamais faite (Investigate the Alchemist Shop, The Corrupter...) y sont listés, décochés : coche ceux que tu ne feras jamais. Les objets qui lancent une quête grise y vont aussi ; ceux d'une quête de ton niveau restent gardés." }, en = { "Bags", "A new \"Old quests (little XP)\" group lists, unticked, the items of grey quests you never did, and items that start one." } },
   } },
 }
