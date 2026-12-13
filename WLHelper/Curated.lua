@@ -436,6 +436,8 @@ do
     [3374] = { f = { m = 1435, x = 13.7, y = 71.7, n = "Itharius" } },
   }
   for id, v in pairs(fix) do local q = ns.Q[id]; if q and v.f then q.f = v.f end end
+  -- T-93 : la 2e « Essence of Eranikus » se lance avec la Pierre de serment qu'Itharius donne (sa note)
+  if ns.Q[3374] and not ns.Q[3374].si then ns.Q[3374].si = "Oathstone of Ysera's Dragonflight" end
   local q = ns.Q[5342]
   if q and q.o and q.o[1] and q.o[1].w then q.o[1].w = { m = 1422, x = 43.4, y = 83.7, n = "Weldon Barov" } end
   for _, id in ipairs({ 5729, 5730, 2440, 8181, 3374, 1952 }) do if ns.Q[id] then ns.Q[id].noin = true end end
@@ -478,7 +480,10 @@ end
 -- faction, sa classe, sa race) compte pour celle-ci : prise, prête à rendre, puis faite une fois
 -- rendue. Le numéro vu dans le journal est retenu (WLDTDB.newIds) pour reconnaître la quête rendue.
 ns.FOREVER_IDS = { [97411] = "An Earnest Proposition", [84157] = "An Earnest Proposition", [84160] = "An Earnest Proposition", [97412] = "Just Compensation", [97448] = "Just Compensation",
-  [84179] = "Anthion's Parting Words" }
+  [84179] = "Anthion's Parting Words",
+  -- rapports « newid » du 5 au 12/12 (journaux de Sykore, Liadon, Alandir, Ombrel)
+  [4601] = "The Sparklematic 5200!", [84158] = "An Earnest Proposition", [84189] = "Anthion's Parting Words",
+  [84205] = "Saving the Best for Last" }
 for id = 84163, 84178 do ns.FOREVER_IDS[id] = "Just Compensation" end
 do
   local byName, newByName

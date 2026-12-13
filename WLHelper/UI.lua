@@ -1241,7 +1241,7 @@ function ns.RowTip(row)
   -- title and pill
   local pill, pc
   if n.pre or q.role == "pre" then pill, pc = L.PRE, T.fg elseif q.d and n.kind ~= "i" then pill, pc = L.MAIN, T.gold end
-  add({ n.label or ns.QName(n.q), T.fg[1], T.fg[2], T.fg[3], right = pill, rc = pc })
+  add({ n.label or ns.QNameSeq(n.q), T.fg[1], T.fg[2], T.fg[3], right = pill, rc = pc })
   local other = (GetLocale and GetLocale() == "frFR" and q.n) or (ns.lang == "fr" and q.nf) or nil
   if other and other ~= (n.label or ns.QName(n.q)) then add(other) end
   -- what to do, and where the quest stands
@@ -3984,8 +3984,11 @@ RenderNow = function()
         row.tag:SetText(L.CL_LOCKED); row.tag:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
       elseif nd.kind == "h" and ns.GuideOptionalCheck(nd, st.gate or st.ins or dkey) then
         row.tag:SetText(L.HAVE_OPT); row.tag:SetTextColor(T.muted[1], T.muted[2], T.muted[3])
+      elseif nd.kind == "a" and ns.StartItem(ns.Q[nd.q]) and L.USE_START then
+        -- T-93: a quest that starts from an item is used from the bags, not taken from someone
+        row.tag:SetText(L.USE_START); row.tag:SetTextColor(kc[1], kc[2], kc[3])
       else row.tag:SetText(L[KTAG[nd.kind]] or ""); row.tag:SetTextColor(kc[1], kc[2], kc[3]) end
-      row.name:SetText(nd.label or ns.QName(nd.q))
+      row.name:SetText(nd.label or ns.QNameSeq(nd.q))
       -- the NPC on the right, unless the step's title already names it (then the quest's state);
       -- a check-list row keeps its state ("To take"): its detail line already names the giver
       local npcShort = nd.npc and not nd.ins and nd.kind ~= "h" and nd.npc:gsub(",.*$", "")

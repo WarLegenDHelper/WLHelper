@@ -2,6 +2,10 @@
 -- Per version: v, date, items = { { s = "add"|"chg"|"fix", fr = { title, text }, en = { title, text } } }
 local _, ns = ...
 ns.WHATSNEW = {
+  { v = "1.0.0-beta.239", date = "2026-12-13", items = {
+    { s = "chg", fr = { "Guide : les quêtes qui portent le même nom ne se confondent plus.", "Une quête qui a le nom d'une quête d'avant dans sa chaîne affiche « (suite, à rendre à ... » ; par exemple la 2e « L'Essence d'Eranikus » dit « (suite, à rendre à Itharius) ». Une quête qui se lance avec un objet affiche « Utiliser » au lieu de « Prendre » ; la 2e Essence se lance avec la Pierre de serment qu'Itharius te donne." }, en = { "Guide", "A quest named like an earlier one of its chain reads \"(follow-up, turn in to …)\"; a quest started from an item reads \"Use\" instead of \"Accept\"." } },
+    { s = "fix", fr = { "Quêtes renumérotées par Forever", "The Sparklematic 5200!, An Earnest Proposition, Anthion's Parting Words et Saving the Best for Last sont reconnues pour tout le monde." }, en = { "Quests Forever renumbered, reported automatically by your addons, are now recognised for everyone.", "" } },
+  } },
   { v = "1.0.0-beta.238", date = "2026-12-13", items = {
     { s = "fix", fr = { "Sacs : plus de « script ran too long ».", "Pour savoir quels objets servent encore, Sacs lisait toutes les quêtes du jeu d'un coup, la première fois que l'accueil ou la minicarte demandait le compte : sur une machine lente, le jeu coupait le script. La liste se prépare maintenant en petites tranches, en arrière-plan, quelques secondes après la connexion (jamais en combat) ; si tu ouvres Sacs avant, il affiche « Préparation de la liste... » puis se remplit tout seul." }, en = { "Bags", "The quest index is built in small slices in the background after login, instead of all at once (which made slower machines stop the script)." } },
   } },
@@ -80,8 +84,5 @@ ns.WHATSNEW = {
   } },
   { v = "1.0.0-beta.225", date = "2026-12-09", items = {
     { s = "fix", fr = { "Set de donjon 2 (T0.5) : Falrin Treeshaper est à Hache-tripes, plus à Blackrock.", "Le guide envoyait rendre « Le vieil ami d'Anthion » « dans le donjon » de Blackrock Depths. Falrin est dans la bibliothèque de Hache-tripes ; le plus rapide est d'y aller par Hache-tripes Nord (clé en croissant). Le rendu de cette quête et la prise de « La vendetta de Falrin », de « L'enchantement du provocateur » et du « Défi » se font maintenant à Hache-tripes Nord. Les Perles de guerre ogres sont aussi indiquées à Hache-tripes Nord." }, en = { "Dungeon Set 2", "Falrin Treeshaper is in the Dire Maul library (fastest through Dire Maul North, Crescent Key), not in Blackrock Depths: Anthion's Old Friend is turned in there, and Falrin's Vendetta, The Instigator's Enchantment and The Challenge are taken there." } },
-  } },
-  { v = "1.0.0-beta.224", date = "2026-11-30", items = {
-    { s = "add", fr = { "Les données de quêtes sont livrées avec WL Helper.", "LibForeverData (la base de quêtes de Polestar, dont la fenêtre Sacs a besoin) arrive maintenant avec WL Helper, sous le nom « WL Helper - Forever data » : plus besoin de la chercher ni de l'installer à part. Elle est mise à jour à chaque version de WL Helper (ici 2026.11.2). Si tu as déjà LibForeverData ou Polestar, la copie la plus récente est utilisée." }, en = { "LibForeverData now ships with WL Helper as \"WL Helper - Forever data\", refreshed at each release (2026.11.2 here); with Polestar or LibForeverData installed too, the newest copy is used.", "" } },
   } },
 }

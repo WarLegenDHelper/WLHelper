@@ -55,6 +55,7 @@ local S = {
     STEP = "Étape %d / %d", STEPS = "Étapes", NOROUTE = "Aucune route",
     NOROUTE_TXT = "La route part de là où tu es et passe par les quêtes de prérequis.",
     -- kind of a line, and a quest's state (design system 5.5)
+    SEQUEL = " (suite)", SEQUEL_TO = " (suite, à rendre à %s)", USE_START = "Utiliser",
     TAKE = "Prendre", DO = "Faire", TURNIN = "Rendre", HAVE = "Requise", HAVE_OPT = "Facultative", OUTSIDE = "Dehors", ITEM = "Objet",
     S_NONE = "À prendre", S_ON = "Dans ton journal", S_READY = "Prête à rendre", S_DONE = "Rendue",
     B_DONE = "Faite", B_CUR = "En cours", B_LATE = "À finir", B_NEXT = "À venir",
@@ -351,6 +352,7 @@ local S = {
     AUTO_ON = "Auto points: on", AUTO_OFF = "Auto points: off", ARROW = "Arrow",
     STEP = "Step %d / %d", STEPS = "Steps", NOROUTE = "No route",
     NOROUTE_TXT = "The route starts where you stand and includes the prerequisite quests.",
+    SEQUEL = " (follow-up)", SEQUEL_TO = " (follow-up, turn in to %s)", USE_START = "Use",
     TAKE = "Accept", DO = "Do", TURNIN = "Turn in", HAVE = "Required", HAVE_OPT = "Optional", OUTSIDE = "Outside", ITEM = "Item",
     S_NONE = "To take", S_ON = "In your log", S_READY = "Ready to turn in", S_DONE = "Turned in",
     B_DONE = "Done", B_CUR = "In progress", B_LATE = "To finish", B_NEXT = "Upcoming",

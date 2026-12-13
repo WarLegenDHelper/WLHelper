@@ -409,6 +409,39 @@ function ns.StartItem(q)
   if q.si then return q.si end
   return type(q.st) == "string" and q.st:match("^Item start: ([^,(]+)") or nil
 end
+-- T-93: a quest that bears the name of one of its own prerequisites (The Essence of Eranikus 3373
+-- then 3374): its name says "(follow-up)" and who takes it in, so two lines of one route never
+-- read the same
+function ns.IsSequel(qid)
+  local q = ns.Q[qid]
+  if not q then return false end
+  local name = ns.QName(qid)
+  local seen, todo = {}, {}
+  local function push(p)
+    if type(p) == "number" then todo[#todo + 1] = p
+    elseif type(p) == "table" then for _, x in ipairs(p) do if type(x) == "number" then todo[#todo + 1] = x end end end
+  end
+  push(q.p)
+  local n = 0
+  while #todo > 0 and n < 30 do
+    n = n + 1
+    local id = table.remove(todo)
+    if not seen[id] then
+      seen[id] = true
+      if ns.Q[id] and ns.QName(id) == name then return true end
+      push(ns.Q[id] and ns.Q[id].p)
+    end
+  end
+  return false
+end
+function ns.QNameSeq(qid)
+  local name = ns.QName(qid)
+  if not (L and L.SEQUEL) or not ns.IsSequel(qid) then return name end
+  local q = ns.Q[qid]
+  local to = q and ((q.f and q.f.n) or (type(q.ft) == "string" and not q.ft:match("^Item") and q.ft)) or nil
+  if to and L.SEQUEL_TO then return name .. L.SEQUEL_TO:format((to:gsub(",.*$", ""))) end
+  return name .. L.SEQUEL
+end
 local DS2_START = {}
 for id = 8905, 8920 do DS2_START[id] = true end
 ns.DS2_START = DS2_START

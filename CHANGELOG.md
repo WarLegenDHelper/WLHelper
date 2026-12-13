@@ -6,6 +6,16 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.239] — 2026-12-13
+
+### Modifié / Changed
+- **Guide : les quêtes qui portent le même nom ne se confondent plus.** Une quête qui a le nom d'une quête d'avant dans sa chaîne affiche « (suite, à rendre à ... » ; par exemple la 2e « L'Essence d'Eranikus » dit « (suite, à rendre à Itharius) ». Une quête qui se lance avec un objet affiche « Utiliser » au lieu de « Prendre » ; la 2e Essence se lance avec la Pierre de serment qu'Itharius te donne.
+  *Guide: a quest named like an earlier one of its chain reads "(follow-up, turn in to …)"; a quest started from an item reads "Use" instead of "Accept".*
+
+### Corrigé / Fixed
+- **Quêtes renumérotées par Forever** (signalées automatiquement par vos addons) : The Sparklematic 5200!, An Earnest Proposition, Anthion's Parting Words et Saving the Best for Last sont reconnues pour tout le monde.
+  *Quests Forever renumbered, reported automatically by your addons, are now recognised for everyone.*
+
 ## [1.0.0-beta.238] — 2026-12-13
 
 ### Corrigé / Fixed
