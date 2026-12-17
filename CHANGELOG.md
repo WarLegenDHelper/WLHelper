@@ -6,6 +6,12 @@ numéros : [SemVer](https://semver.org/lang/fr/) (voir « Versions » dans le RE
 
 ## [Unreleased]
 
+## [1.0.0-beta.240] — 2026-12-17
+
+### Ajouté / Added
+- **Réglages > Donjons : « Boss et rares en entrant dans un donjon ».** Le panneau des boss et rares (temps, or, portraits) s'ouvrait tout seul à chaque entrée en donjon. Cet interrupteur l'éteint ; le panneau s'ouvre encore depuis le guide (Actions > Boss du donjon).
+  *Settings > Dungeons: a switch to stop the bosses and rares panel from opening by itself when you enter a dungeon; it still opens from the guide.*
+
 ## [1.0.0-beta.239] — 2026-12-13
 
 ### Modifié / Changed

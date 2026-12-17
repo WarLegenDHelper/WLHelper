@@ -124,6 +124,10 @@ ns.AddEnglish({
     ["Flèche du guide"] = "Guide arrow",
     ["Le GPS te mène à la prochaine étape du guide."] = "The GPS leads you to the guide's next step.",
     ["Alerte des monstres rares"] = "Rare monster alert",
+    ["Boss et rares en entrant dans un donjon"] = "Bosses and rares on entering a dungeon",
+    ["Le panneau des boss s'ouvre tout seul."] = "The bosses panel opens on its own.",
+    ["Le panneau des boss et rares (temps, or, portraits) s'ouvre tout seul en entrant dans un donjon. Éteint, il s'ouvre encore depuis le guide (Actions > Boss du donjon)."] =
+        "The bosses and rares panel (time, gold, portraits) opens on its own when you enter a dungeon. Off, it still opens from the guide (Actions > Dungeon bosses).",
     ["Dans un donjon, un message et un son quand un monstre rare apparaît."] = "In a dungeon, a message and a sound when a rare monster shows up.",
     ["Points GPS à chaque étape"] = "GPS points at each step",
     ["Suivi du guide"] = "Guide tracker",
@@ -1445,6 +1449,13 @@ function BUILD.dungeons(p)
     SwitchRow(p, L("Alerte des monstres rares"), function() return Guide().rareAlert ~= false end, function(v) Guide().rareAlert = v end,
         L("Un message et un son, dans un donjon."),
         L("Dans un donjon, un message et un son quand un monstre rare apparaît."))
+    SwitchRow(p, L("Boss et rares en entrant dans un donjon"), function() return Guide().bossAuto ~= false end,
+        function(v)
+            Guide().bossAuto = v
+            if not v and root.HideBosses then pcall(root.HideBosses, true) end
+        end,
+        L("Le panneau des boss s'ouvre tout seul."),
+        L("Le panneau des boss et rares (temps, or, portraits) s'ouvre tout seul en entrant dans un donjon. Éteint, il s'ouvre encore depuis le guide (Actions > Boss du donjon)."))
     SwitchRow(p, L("Points GPS à chaque étape"), function() return Guide().autoWay and true or false end,
         function(v) Guide().autoWay = v; RefreshGuide() end,
         L("Posés tout seuls à chaque nouvelle étape."),
